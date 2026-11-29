@@ -14,59 +14,60 @@ class Settings(BaseSettings):
 
 settings = Settings()
 
-# Extensible registry: add new vegetables here without changing API/UI logic
+# Registry retains market aliases and visual notes for additional crops, but the
+# current trained-classifier scope is deliberately limited to these five crops.
 VEGETABLE_REGISTRY = {
     "Tomato": {
         "agmarknet_aliases": ["Tomato"],
-        "dominant_hue_ranges": [(0, 14), (165, 180), (15, 32)],  # Red/ripe & breaker/green
-        "agmark_visual_note": "AGMARK Tomato rules assess firmness, freedom from sunscald, cracks, decay, and uniform maturity.",
+        "dominant_hue_ranges": [(0, 14), (165, 180), (15, 32)],
+        "agmark_visual_note": "Tomato visual checks include firmness cues, cracks, sunscald, decay and maturity uniformity.",
     },
     "Potato": {
         "agmarknet_aliases": ["Potato"],
         "dominant_hue_ranges": [(12, 32)],
-        "agmark_visual_note": "AGMARK Ware Potato rules check tuber firmness, absence of greening, cuts, rot, and sprout damage.",
+        "agmark_visual_note": "Potato visual checks include greening, cuts, surface damage, rot indicators and sprouting.",
     },
     "Brinjal": {
         "agmarknet_aliases": ["Brinjal"],
-        "dominant_hue_ranges": [(125, 165), (35, 85)],  # Purple & green cultivars
-        "agmark_visual_note": "AGMARK Aubergine/Brinjal rules assess glossy skin, intact calyx, and absence of borer holes or bruising.",
+        "dominant_hue_ranges": [(125, 165), (35, 85)],
+        "agmark_visual_note": "Brinjal visual checks include skin condition, calyx appearance, borer-like holes and bruising.",
     },
     "Capsicum": {
         "agmarknet_aliases": ["Capsicum", "Chilly Capsicum"],
         "dominant_hue_ranges": [(35, 85), (0, 15), (15, 32)],
-        "agmark_visual_note": "AGMARK Capsicum rules check wall firmness, uniform color, and freedom from blossom-end rot or sunburn.",
+        "agmark_visual_note": "Capsicum visual checks include colour uniformity, wall condition and visible blemishes.",
     },
     "Onion": {
         "agmarknet_aliases": ["Onion", "Onion Green"],
         "dominant_hue_ranges": [(155, 180), (0, 22)],
-        "agmark_visual_note": "AGMARK Onion rules assess dry outer scales, closed neck, and absence of black mold or sprouting.",
+        "agmark_visual_note": "Onion visual checks include outer-scale condition, neck appearance, mold-like marks and sprouting.",
     },
     "Cucumber": {
         "agmarknet_aliases": ["Cucumbar(Kheera)", "Cucumber"],
         "dominant_hue_ranges": [(35, 85)],
-        "agmark_visual_note": "AGMARK Cucumber rules assess straightness, crisp green skin, and absence of yellowing/shriveling.",
+        "agmark_visual_note": "Cucumber visual checks include skin colour, visible damage and shrivelling.",
     },
     "Ladies' Finger": {
         "agmarknet_aliases": ["Bhindi(Ladies Finger)", "Ladies Finger", "Okra"],
         "dominant_hue_ranges": [(35, 85)],
-        "agmark_visual_note": "AGMARK Okra rules check pod tenderness, bright green color, and absence of fibrous browning or insect punctures.",
+        "agmark_visual_note": "Okra visual checks include pod colour, browning and visible insect punctures.",
     },
     "Bitter Gourd": {
         "agmarknet_aliases": ["Bitter gourd", "Bitter Gourd"],
         "dominant_hue_ranges": [(35, 85)],
-        "agmark_visual_note": "AGMARK Bitter Gourd rules assess firm ridges, green color, and absence of orange over-ripening or rot.",
+        "agmark_visual_note": "Bitter gourd visual checks include colour, ridge condition and visible decay.",
     },
     "Green Chilli": {
         "agmarknet_aliases": ["Green Chilli", "Chili Red"],
         "dominant_hue_ranges": [(35, 85)],
-        "agmark_visual_note": "AGMARK Chillies rules assess firm glossy pods, intact pedicel, and absence of wilting or anthracnose spots.",
+        "agmark_visual_note": "Green chilli visual checks include pod colour, surface condition, wilting and visible spots.",
     },
     "Pointed Gourd": {
         "agmarknet_aliases": ["Pointed gourd(Parval)", "Pointed gourd (Parval)", "Pointed gourd"],
         "dominant_hue_ranges": [(35, 85)],
-        "agmark_visual_note": "AGMARK Pointed Gourd rules assess uniform green stripes, tender skin, and absence of yellowing or decay.",
+        "agmark_visual_note": "Pointed gourd visual checks include colour, skin condition and visible yellowing or decay.",
     },
 }
 
-SUPPORTED_VEGETABLES = list(VEGETABLE_REGISTRY.keys())
+SUPPORTED_VEGETABLES = ["Tomato", "Potato", "Onion", "Brinjal", "Green Chilli"]
 CLASS_LABELS = SUPPORTED_VEGETABLES + ["Unknown/Unsupported"]
