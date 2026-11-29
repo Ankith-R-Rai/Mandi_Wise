@@ -1,9 +1,8 @@
 """
-Prepares raw vegetable image folders into leakage-free train/val/test splits:
-- Validates image readability via PIL
-- Computes perceptual hash (pHash) + SHA-256 to remove exact & near-duplicates BEFORE splitting
-- Organizes into canonical 10 vegetable classes + Unknown/Unsupported
-- Writes split_manifest.json with exact counts and dataset provenance
+Prepares raw vegetable image folders into leakage-free train/val/test splits.
+Images are validated and exact/near duplicates are removed before splitting.
+Only the five supported crop classes are retained; other folders are grouped as
+Unknown/Unsupported. The manifest records counts and dataset provenance.
 """
 import argparse
 import hashlib
@@ -15,40 +14,22 @@ from pathlib import Path
 import imagehash
 from PIL import Image
 
-from backend.config import CLASS_LABELS
+from backend.config import CLASS_LABELS, SUPPORTED_VEGETABLES
 
-# Maps common raw dataset folder names to AgriVision's canonical classes
 FOLDER_SYNONYMS = {
-    "tomato": "Tomato",
-    "tomatoes": "Tomato",
-    "potato": "Potato",
-    "potatoes": "Potato",
-    "brinjal": "Brinjal",
-    "eggplant": "Brinjal",
-    "aubergine": "Brinjal",
-    "capsicum": "Capsicum",
-    "bell_pepper": "Capsicum",
-    "bell pepper": "Capsicum",
+    "tomato": "Tomato", "tomatoes": "Tomato",
+    "potato": "Potato", "potatoes": "Potato",
+    "brinjal": "Brinjal", "eggplant": "Brinjal", "aubergine": "Brinjal",
     "onion": "Onion",
-    "cucumber": "Cucumber",
-    "kheera": "Cucumber",
-    "ladies_finger": "Ladies' Finger",
-    "lady_finger": "Ladies' Finger",
-    "okra": "Ladies' Finger",
-    "bhindi": "Ladies' Finger",
-    "bitter_gourd": "Bitter Gourd",
-    "bitter_melon": "Bitter Gourd",
-    "green_chilli": "Green Chilli",
-    "chili_pepper": "Green Chilli",
-    "indian_green_chili": "Green Chilli",
-    "pointed_gourd": "Pointed Gourd",
-    "parval": "Pointed Gourd",
+    "green_chilli": "Green Chilli", "green chilli": "Green Chilli",
+    "chili_pepper": "Green Chilli", "indian_green_chili": "Green Chilli",
 }
 
 
 def map_class(folder_name: str) -> str:
     key = folder_name.strip().lower().replace("-", "_")
-    return FOLDER_SYNONYMS.get(key, "Unknown/Unsupported")
+    mapped = FOLDER_SYNONYMS.get(key, "Unknown/Unsupported")
+    return mapped if mapped in SUPPORTED_VEGETABLES else "Unknown/Unsupported"
 
 
 def prepare_classification_dataset(raw_dir: str, out_dir: str, seed: int = 42, phash_threshold: int = 4):
@@ -65,7 +46,7 @@ def prepare_classification_dataset(raw_dir: str, out_dir: str, seed: int = 42, p
             continue
         canonical = map_class(rel.parts[0])
         for fname in files:
-            if not fname.lower().endswith((".jpg", ".jpeg", ".png")):
+            if not fname.lower().endswith((".jpg", ".jpeg", ".png", ".webp")):
                 continue
             fpath = Path(root) / fname
             try:
@@ -118,6 +99,8 @@ def prepare_classification_dataset(raw_dir: str, out_dir: str, seed: int = 42, p
         "duplicates_removed": duplicates_removed,
         "corrupted_skipped": corrupted_skipped,
         "per_class_totals": {k: len(v) for k, v in class_files.items()},
+        "supported_classes": SUPPORTED_VEGETABLES,
+        "unknown_class_includes_unsupported_folders": True,
     }
     with open(os.path.join(out_dir, "split_manifest.json"), "w") as f:
         json.dump(manifest, f, indent=2)
