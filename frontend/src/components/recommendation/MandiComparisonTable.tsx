@@ -1,16 +1,24 @@
 import React from 'react';
+import { useNavigate } from 'react-router-dom';
 import { MandiCandidate } from '../../types/recommendation';
-import { Award, Truck, Calculator, MapPin } from 'lucide-react';
+import { Award, Truck, Calculator, MapPin, Navigation } from 'lucide-react';
 
 interface MandiComparisonTableProps {
   candidates: MandiCandidate[];
+  originDistrict?: string;
+  commodityName?: string;
+  quantityKg?: number;
   onAuditClick: (candidate: MandiCandidate) => void;
 }
 
 export const MandiComparisonTable: React.FC<MandiComparisonTableProps> = ({
   candidates,
+  originDistrict = 'Kolar',
+  commodityName = 'Tomato',
+  quantityKg = 1000,
   onAuditClick,
 }) => {
+  const navigate = useNavigate();
   if (!candidates || candidates.length === 0) {
     return null;
   }
@@ -140,16 +148,32 @@ export const MandiComparisonTable: React.FC<MandiComparisonTableProps> = ({
                     </div>
                   </td>
 
-                  {/* Audit Action */}
+                  {/* Actions: Audit & Route Buyers */}
                   <td className="px-5 py-4 whitespace-nowrap text-center">
-                    <button
-                      onClick={() => onAuditClick(c)}
-                      className="p-2 rounded-xl text-surface-muted hover:text-forest hover:bg-forest-lightSage transition-colors cursor-pointer"
-                      title="View step-by-step calculation audit"
-                      aria-label={`Audit calculation for ${c.marketName}`}
-                    >
-                      <Calculator className="w-4 h-4" />
-                    </button>
+                    <div className="flex items-center justify-center gap-1.5">
+                      <button
+                        onClick={() => {
+                          const orig = encodeURIComponent(originDistrict);
+                          const dest = encodeURIComponent(c.district);
+                          const comm = encodeURIComponent(commodityName);
+                          navigate(`/buyers?origin=${orig}&destination=${dest}&commodity=${comm}&quantity=${quantityKg}`);
+                        }}
+                        className="p-2 rounded-xl text-emerald-700 hover:text-emerald-900 hover:bg-emerald-50 transition-colors cursor-pointer"
+                        title={`Discover commercial buyers en-route from ${originDistrict} to ${c.district}`}
+                        aria-label={`Find buyers on the way to ${c.marketName}`}
+                      >
+                        <Navigation className="w-4 h-4 text-emerald-600" />
+                      </button>
+
+                      <button
+                        onClick={() => onAuditClick(c)}
+                        className="p-2 rounded-xl text-surface-muted hover:text-forest hover:bg-forest-lightSage transition-colors cursor-pointer"
+                        title="View step-by-step calculation audit"
+                        aria-label={`Audit calculation for ${c.marketName}`}
+                      >
+                        <Calculator className="w-4 h-4" />
+                      </button>
+                    </div>
                   </td>
                 </tr>
               );

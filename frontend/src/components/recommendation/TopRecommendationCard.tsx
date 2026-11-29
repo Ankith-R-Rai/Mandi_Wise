@@ -1,5 +1,6 @@
 import React from 'react';
-import { Award, TrendingUp, Truck, MapPin, ArrowUpRight, Calculator, CheckCircle2 } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
+import { Award, TrendingUp, Truck, MapPin, ArrowUpRight, Calculator, CheckCircle2, Navigation, ArrowRight } from 'lucide-react';
 import { MandiCandidate } from '../../types/recommendation';
 import { CommodityIcon } from '../ui/CommodityIcon';
 
@@ -7,6 +8,8 @@ interface TopRecommendationCardProps {
   candidate: MandiCandidate;
   commodityName: string;
   rationale: string;
+  originDistrict?: string;
+  quantityKg?: number;
   onAuditClick: (candidate: MandiCandidate) => void;
 }
 
@@ -14,8 +17,11 @@ export const TopRecommendationCard: React.FC<TopRecommendationCardProps> = ({
   candidate,
   commodityName,
   rationale,
+  originDistrict = 'Kolar',
+  quantityKg = 1000,
   onAuditClick,
 }) => {
+  const navigate = useNavigate();
   const { breakdown } = candidate;
 
   return (
@@ -126,14 +132,31 @@ export const TopRecommendationCard: React.FC<TopRecommendationCardProps> = ({
             </div>
           </div>
 
-          <button
-            onClick={() => onAuditClick(candidate)}
-            className="w-full inline-flex items-center justify-center gap-2 px-5 py-3.5 rounded-2xl bg-forest hover:bg-forest-deep text-white font-bold text-sm transition-all shadow-md shadow-forest/20 active:scale-[0.99] cursor-pointer"
-          >
-            <Calculator className="w-4 h-4 text-emerald-200" />
-            <span>Audit Full Calculation Waterfall</span>
-            <ArrowUpRight className="w-4 h-4" />
-          </button>
+          <div className="space-y-2 pt-1">
+            <button
+              onClick={() => {
+                const orig = encodeURIComponent(originDistrict || 'Kolar');
+                const dest = encodeURIComponent(candidate.district || 'Bengaluru Urban');
+                const comm = encodeURIComponent(commodityName || 'Tomato');
+                const qty = quantityKg || 1000;
+                navigate(`/buyers?origin=${orig}&destination=${dest}&commodity=${comm}&quantity=${qty}`);
+              }}
+              className="w-full inline-flex items-center justify-center gap-2 px-5 py-3.5 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm transition-all shadow-md shadow-emerald-900/20 active:scale-[0.99] cursor-pointer"
+            >
+              <Navigation className="w-4 h-4 text-emerald-200" />
+              <span>Find Buyers On The Way ({originDistrict} → {candidate.district})</span>
+              <ArrowRight className="w-4 h-4" />
+            </button>
+
+            <button
+              onClick={() => onAuditClick(candidate)}
+              className="w-full inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-2xl bg-forest/10 hover:bg-forest/15 text-forest font-bold text-xs transition-all border border-forest/20 cursor-pointer"
+            >
+              <Calculator className="w-4 h-4 text-forest" />
+              <span>Audit Mandi Calculation Waterfall</span>
+              <ArrowUpRight className="w-4 h-4" />
+            </button>
+          </div>
         </div>
       </div>
     </div>

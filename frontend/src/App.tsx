@@ -8,6 +8,7 @@ import { MarketPricesPage } from './pages/MarketPricesPage';
 import { PriceTrendsPage } from './pages/PriceTrendsPage';
 import { NetEarningsAxiomPage } from './pages/NetEarningsAxiomPage';
 import { CropQualityPage } from './pages/CropQualityPage';
+import { BuyerDiscoveryPage } from './pages/BuyerDiscoveryPage';
 import { AuthPage } from './pages/AuthPage';
 import { Footer } from './components/layout/Footer';
 import { Sprout } from 'lucide-react';
@@ -50,6 +51,7 @@ function AppContent() {
         <Routes>
           <Route path="/" element={<LandingPage />} />
           <Route path="/recommendations" element={<RecommendationsPage />} />
+          <Route path="/buyers" element={<BuyerDiscoveryPage />} />
           <Route path="/quality-assessment" element={<CropQualityPage />} />
           <Route path="/market-prices" element={<MarketPricesPage />} />
           <Route path="/price-trends" element={<PriceTrendsPage />} />

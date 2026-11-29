@@ -227,6 +227,8 @@ export const RecommendationStudio: React.FC = () => {
               candidate={response.topRecommendation}
               commodityName={response.commodityName}
               rationale={response.recommendationRationale}
+              originDistrict={response.originDistrict}
+              quantityKg={response.quantityKg}
               onAuditClick={(c) => setSelectedAuditCandidate(c)}
             />
           )}
@@ -234,6 +236,9 @@ export const RecommendationStudio: React.FC = () => {
           {/* Candidate Ranking Table */}
           <MandiComparisonTable
             candidates={response.candidateRankings}
+            originDistrict={response.originDistrict}
+            commodityName={response.commodityName}
+            quantityKg={response.quantityKg}
             onAuditClick={(c) => setSelectedAuditCandidate(c)}
           />
 
