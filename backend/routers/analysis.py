@@ -35,7 +35,7 @@ def _decode_and_validate_image(raw_bytes: bytes, content_type: str):
 def list_supported_vegetables():
     return {
         "supported_vegetables": [
-            {"name": name, **meta} for name, meta in VEGETABLE_REGISTRY.items()
+            {"name": name, **VEGETABLE_REGISTRY[name]} for name in SUPPORTED_VEGETABLES
         ],
         "count": len(SUPPORTED_VEGETABLES),
     }
