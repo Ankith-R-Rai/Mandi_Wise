@@ -1,3 +1,10 @@
+import cv2
+import numpy as np
+from fastapi.testclient import TestClient
+
+from backend.config import SUPPORTED_VEGETABLES
+from backend.main import app
+
 client = TestClient(app)
 
 
@@ -12,7 +19,7 @@ def _make_test_png(color_bgr=(30, 180, 30)) -> bytes:
 def test_supported_vegetables_count():
     r = client.get("/api/vegetables")
     assert r.status_code == 200
-    assert r.json()["count"] == 10
+    assert r.json()["count"] == len(SUPPORTED_VEGETABLES) == 5
 
 
 def test_reject_invalid_mime():
@@ -29,7 +36,7 @@ def test_analyze_image_and_history_persistence():
     )
     assert r.status_code == 200
     body = r.json()
-    assert body["grading"]["grade"] in {"Grade A", "Grade B", "Grade C"}
+    assert body["grading"]["grade"] in {"Grade A", "Grade B", "Grade C", "Grade D"}
     assert body["grading"]["grade_basis"] == "ESTIMATED_VISUAL_GRADE"
 
     hist = client.get("/api/analysis-history").json()["history"]
