@@ -133,11 +133,13 @@ export default function CropAnalysis() {
                   <div className="text-xs text-slate-500">Quality Grade</div>
                   <div className="text-lg font-bold text-emerald-950">{result.grading.grade}</div>
                   <div className="text-xs text-emerald-700 font-medium">{result.grading.grade_basis}</div>
+                  {Number.isFinite(result.grading.grade_score) && <div className="text-xs text-slate-600 mt-1">Visual score: {result.grading.grade_score}/100</div>}
                 </div>
               </div>
 
               <div className="p-4 rounded-xl border border-slate-200 bg-slate-50/70 text-sm space-y-2">
                 <div><strong>Freshness:</strong> {result.quality.freshness_classification}</div>
+                <div className="text-xs text-slate-600"><strong>Maturity:</strong> {result.quality.maturity_stage}</div>
                 <div><strong>Defects Detected:</strong> {result.defects.length}</div>
                 <div className="grid grid-cols-2 gap-2 text-xs text-slate-600 pt-1">
                   <span>Color Uniformity: {(result.quality.cv_metrics.color_uniformity_score * 100).toFixed(0)}%</span>
@@ -145,6 +147,16 @@ export default function CropAnalysis() {
                   <span>Wrinkle/Texture Index: {result.quality.cv_metrics.wrinkle_texture_score}</span>
                   <span>Decay Indicator: {result.quality.cv_metrics.decay_indicator_score}</span>
                 </div>
+                {result.grading.factor_scores && (
+                  <div className="pt-2 border-t border-slate-200">
+                    <div className="font-semibold text-slate-700 text-xs mb-2">Visual factor scores</div>
+                    <div className="grid grid-cols-2 gap-2 text-xs text-slate-600">
+                      {Object.entries(result.grading.factor_scores).map(([key, value]) => (
+                        <span key={key}>{key.replaceAll("_", " ")}: {value}/100</span>
+                      ))}
+                    </div>
+                  </div>
+                )}
                 <p className="text-xs text-slate-700 pt-1">{result.grading.explanation}</p>
                 <p className="text-[11px] text-slate-500 border-t pt-2">{result.grading.agmark_disclaimer}</p>
               </div>
