@@ -61,7 +61,8 @@ export interface RouteBuyerResponse {
 export interface DealAuditRequest {
   buyerId: string;
   commodityName?: string;
-  quantityKg: number;
+  quantityKg: number; // Total lot
+  buyerVolumeKg?: number; // Volume sold to buyer
   originDistrict?: string;
   destinationDistrict?: string;
   negotiatedPricePerKg?: number | null;
@@ -73,30 +74,48 @@ export interface DealAuditResponse {
   buyerType: string;
   verificationStatus: string;
   commodityName: string;
-  quantityKg: number;
+
+  // Split-Lot Volumes
+  totalLotKg: number;
+  buyerVolumeKg: number;
+  mandiVolumeKg: number;
+  buyerCapacityKg: number;
 
   distanceToMandiKm: number;
   distanceToBuyerKm: number;
-  fuelSavingsDistanceKm: number;
 
+  // Baseline: 100% Mandi Auction Path
   mandiModalPricePerKg: number;
   mandiGrossRevenue: number;
   mandiTransportCost: number;
   mandiApmcCessAndCommission: number;
   mandiNetEarnings: number;
 
+  // Hybrid Strategy: En-Route Sale + Mandi Remainder
   directAgreedPricePerKg: number;
-  directGrossRevenue: number;
-  directTransportCost: number;
-  directCommission: number;
-  directNetEarnings: number;
+  buyerPortionGrossRevenue: number;
+  mandiPortionGrossRevenue: number;
+  hybridTotalGrossRevenue: number;
+  hybridTransportCost: number;
+  hybridMandiCess: number;
+  hybridNetEarnings: number;
 
+  // Net Advantage
   netFarmerAdvantage: number;
   isDirectDealBetter: boolean;
-  grossRevenueDifference: number;
-  transportCostSavings: number;
+  grossRevenueBoost: number;
   commissionSavings: number;
   auditSummary: string;
+
+  // Backward-compatible aliases
+  quantityKg?: number;
+  directGrossRevenue?: number;
+  directTransportCost?: number;
+  directCommission?: number;
+  directNetEarnings?: number;
+  grossRevenueDifference?: number;
+  transportCostSavings?: number;
+  fuelSavingsDistanceKm?: number;
 }
 
 export interface BuyerFilterOptions {

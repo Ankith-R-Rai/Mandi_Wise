@@ -1,5 +1,5 @@
 import React from 'react';
-import { Fuel, TrendingUp, ShieldCheck, Zap } from 'lucide-react';
+import { Navigation, TrendingUp, ShieldCheck, MapPin } from 'lucide-react';
 import type { Buyer } from '../../types/buyer';
 
 interface FastHighwayVisualizerProps {
@@ -19,218 +19,153 @@ export const FastHighwayVisualizer: React.FC<FastHighwayVisualizerProps> = ({
   buyers,
   onSelectBuyer,
 }) => {
-  // Compute positions along SVG line (width 800, height 120)
-  const svgWidth = 800;
-  const paddingX = 70;
-  const usableWidth = svgWidth - 2 * paddingX;
-  const centerY = 65;
-
-  const getPositionX = (km: number) => {
-    const fraction = totalDistanceKm > 0 ? Math.min(1.0, Math.max(0.0, km / totalDistanceKm)) : 0.5;
-    return paddingX + fraction * usableWidth;
-  };
-
-  // Group buyers by approximate milestone
-  const buyerMarkers = buyers.map((buyer, idx) => {
-    let km = buyer.distanceFromOriginKm || (idx + 1) * 15;
-    if (buyer.stage === 'ORIGIN') km = Math.min(km, 12);
-    if (buyer.stage === 'DESTINATION') km = Math.max(km, totalDistanceKm - 10);
-    const cx = getPositionX(km);
-    return { buyer, cx, cy: centerY };
-  });
+  const dist = totalDistanceKm > 0 ? Math.round(totalDistanceKm) : 70;
+  const midKm = Math.round(dist / 2);
 
   return (
-    <div className="bg-gradient-to-br from-stone-900 via-stone-950 to-stone-900 text-stone-100 rounded-2xl p-5 border border-stone-800 shadow-lg overflow-hidden relative">
+    <div className="bg-white border border-emerald-900/10 rounded-3xl p-6 shadow-sm overflow-hidden">
       {/* Visualizer Header */}
-      <div className="flex flex-wrap items-center justify-between gap-3 mb-2">
-        <div className="flex items-center gap-2">
-          <div className="p-1.5 rounded-lg bg-emerald-500/20 text-emerald-400 border border-emerald-500/30">
-            <Zap className="w-4 h-4 text-emerald-400" />
+      <div className="flex flex-wrap items-center justify-between gap-3 pb-4 mb-5 border-b border-emerald-900/10">
+        <div className="flex items-center gap-3">
+          <div className="p-2.5 rounded-2xl bg-forest-lightSage text-forest border border-forest-sage">
+            <Navigation className="w-5 h-5" />
           </div>
           <div>
-            <h4 className="text-xs font-bold uppercase tracking-wider text-emerald-400">
-              Corridor Route Matrix
-            </h4>
-            <div className="text-sm font-semibold text-stone-200">
-              {highwayCorridor} Highway Drive Path ({Math.round(totalDistanceKm)} km)
+            <div className="flex items-center gap-2">
+              <span className="text-xs font-bold uppercase tracking-wider text-forest bg-forest-lightSage px-2.5 py-0.5 rounded-full border border-forest-sage">
+                {highwayCorridor} Highway Drive Corridor
+              </span>
+              <span className="text-xs text-surface-muted font-medium">
+                {dist} km Transit Path
+              </span>
             </div>
+            <h3 className="text-base font-bold text-surface-darkCharcoal mt-0.5">
+              {originDistrict} → En-Route Hubs → {destinationDistrict} Mandi
+            </h3>
           </div>
         </div>
 
-        <div className="flex items-center gap-4 text-xs">
-          <div className="flex items-center gap-1.5 text-emerald-400 bg-emerald-950/60 px-2.5 py-1 rounded-full border border-emerald-800/60">
-            <TrendingUp className="w-3.5 h-3.5" />
-            <span>Direct En-Route Premium</span>
-          </div>
-          <div className="flex items-center gap-1.5 text-amber-400 bg-amber-950/60 px-2.5 py-1 rounded-full border border-amber-800/60">
-            <Fuel className="w-3.5 h-3.5" />
-            <span>Up to 50% Fuel Transit Savings</span>
-          </div>
-        </div>
-      </div>
-
-      {/* SVG Canvas Track */}
-      <div className="w-full overflow-x-auto py-2">
-        <svg
-          viewBox={`0 0 ${svgWidth} 130`}
-          className="w-full min-w-[650px] h-32 select-none"
-          xmlns="http://www.w3.org/2000/svg"
-        >
-          <defs>
-            <linearGradient id="highwayGradient" x1="0%" y1="0%" x2="100%" y2="0%">
-              <stop offset="0%" stopColor="#10B981" />
-              <stop offset="50%" stopColor="#F59E0B" />
-              <stop offset="100%" stopColor="#6366F1" />
-            </linearGradient>
-            <filter id="glow" x="-20%" y="-20%" width="140%" height="140%">
-              <feGaussianBlur stdDeviation="3" result="glow" />
-              <feComposite in="SourceGraphic" in2="glow" operator="over" />
-            </filter>
-          </defs>
-
-          {/* Highway Bed Line */}
-          <line
-            x1={paddingX}
-            y1={centerY}
-            x2={svgWidth - paddingX}
-            y2={centerY}
-            stroke="#27272A"
-            strokeWidth="10"
-            strokeLinecap="round"
-          />
-
-          {/* Route Active Colored Vector */}
-          <line
-            x1={paddingX}
-            y1={centerY}
-            x2={svgWidth - paddingX}
-            y2={centerY}
-            stroke="url(#highwayGradient)"
-            strokeWidth="4"
-            strokeLinecap="round"
-          />
-
-          {/* Center Road Dash */}
-          <line
-            x1={paddingX}
-            y1={centerY}
-            x2={svgWidth - paddingX}
-            y2={centerY}
-            stroke="#FFFFFF"
-            strokeWidth="1.5"
-            strokeDasharray="6 8"
-            opacity="0.6"
-          />
-
-          {/* Origin Node */}
-          <g transform={`translate(${paddingX}, ${centerY})`}>
-            <circle r="14" fill="#10B981" opacity="0.25" className="animate-ping" />
-            <circle r="10" fill="#10B981" stroke="#064E3B" strokeWidth="2" />
-            <circle r="4" fill="#FFFFFF" />
-            <text y="-20" textAnchor="middle" fill="#A7F3D0" fontSize="11" fontWeight="700">
-              {originDistrict}
-            </text>
-            <text y="24" textAnchor="middle" fill="#9CA3AF" fontSize="10">
-              0 km (Origin)
-            </text>
-          </g>
-
-          {/* Destination Node */}
-          <g transform={`translate(${svgWidth - paddingX}, ${centerY})`}>
-            <circle r="14" fill="#6366F1" opacity="0.25" />
-            <circle r="10" fill="#6366F1" stroke="#312E81" strokeWidth="2" />
-            <circle r="4" fill="#FFFFFF" />
-            <text y="-20" textAnchor="middle" fill="#C7D2FE" fontSize="11" fontWeight="700">
-              {destinationDistrict}
-            </text>
-            <text y="24" textAnchor="middle" fill="#9CA3AF" fontSize="10">
-              {Math.round(totalDistanceKm)} km (Mandi)
-            </text>
-          </g>
-
-          {/* Mid-Transit Milestone (Hoskote / Waypoint) */}
-          <g transform={`translate(${svgWidth / 2}, ${centerY})`}>
-            <circle r="6" fill="#F59E0B" stroke="#78350F" strokeWidth="1.5" />
-            <text y="-18" textAnchor="middle" fill="#FDE68A" fontSize="10" fontWeight="600">
-              En-Route Waypoint
-            </text>
-            <text y="22" textAnchor="middle" fill="#9CA3AF" fontSize="9">
-              ~{Math.round(totalDistanceKm / 2)} km
-            </text>
-          </g>
-
-          {/* Buyer Waypoint Dots */}
-          {buyerMarkers.map(({ buyer, cx, cy }, i) => {
-            const isTop = i % 2 === 0;
-            const bubbleY = isTop ? cy - 28 : cy + 28;
-            return (
-              <g
-                key={buyer.id}
-                className="cursor-pointer group"
-                onClick={() => onSelectBuyer && onSelectBuyer(buyer)}
-              >
-                {/* Pin Stem */}
-                <line
-                  x1={cx}
-                  y1={cy}
-                  x2={cx}
-                  y2={bubbleY + (isTop ? 6 : -6)}
-                  stroke="#F59E0B"
-                  strokeWidth="1.2"
-                  strokeDasharray="2 2"
-                />
-
-                {/* Marker Dot */}
-                <circle
-                  cx={cx}
-                  cy={cy}
-                  r="5"
-                  fill="#F59E0B"
-                  stroke="#FFFFFF"
-                  strokeWidth="1.5"
-                  className="transition-transform group-hover:scale-125"
-                />
-
-                {/* Buyer Tag Bubble */}
-                <rect
-                  x={cx - 42}
-                  y={isTop ? bubbleY - 14 : bubbleY - 2}
-                  width="84"
-                  height="16"
-                  rx="8"
-                  fill="#1C1917"
-                  stroke="#44403C"
-                  strokeWidth="1"
-                  className="group-hover:stroke-amber-400 group-hover:fill-stone-900 transition-colors"
-                />
-                <text
-                  x={cx}
-                  y={isTop ? bubbleY - 3 : bubbleY + 9}
-                  textAnchor="middle"
-                  fill="#FCD34D"
-                  fontSize="8.5"
-                  fontWeight="600"
-                  className="group-hover:fill-amber-300 pointer-events-none"
-                >
-                  {buyer.commodities[0]?.quotedPricePerKg
-                    ? `₹${buyer.commodities[0].quotedPricePerKg}/kg`
-                    : 'Buyer Deal'}
-                </text>
-              </g>
-            );
-          })}
-        </svg>
-      </div>
-
-      {/* Corridor Legend & Safety Note */}
-      <div className="flex flex-wrap items-center justify-between text-[11px] text-stone-400 pt-2 border-t border-stone-800/80">
         <div className="flex items-center gap-2">
-          <ShieldCheck className="w-3.5 h-3.5 text-emerald-400" />
-          <span>All shown corridor buyers carry verified APMC or FSSAI trade credentials</span>
+          <div className="flex items-center gap-1.5 text-xs text-forest font-bold bg-emerald-50 px-3 py-1.5 rounded-full border border-emerald-200">
+            <TrendingUp className="w-3.5 h-3.5 text-forest" />
+            <span>Drop partial volume en-route, sell remaining at Mandi</span>
+          </div>
         </div>
-        <div>
-          Click any buyer node along the highway to trigger an instant deal financial audit
+      </div>
+
+      {/* Clean Linear Highway Progression Track */}
+      <div className="relative py-4 px-2">
+        {/* Highway Road Line Track */}
+        <div className="relative h-3 bg-stone-100 rounded-full border border-stone-200/80 overflow-hidden my-6">
+          <div className="absolute inset-y-0 left-0 right-0 bg-gradient-to-r from-emerald-500 via-amber-400 to-forest rounded-full opacity-80" />
+          <div className="absolute inset-y-0 left-0 right-0 border-b border-dashed border-white/90" />
         </div>
+
+        {/* 3 Main Milestone Anchors */}
+        <div className="grid grid-cols-3 gap-2 text-center relative -mt-9">
+          {/* Milestone 1: Origin */}
+          <div className="flex flex-col items-start text-left">
+            <div className="w-6 h-6 rounded-full bg-emerald-600 text-white flex items-center justify-center font-bold text-xs ring-4 ring-emerald-100 shadow-sm mb-2">
+              1
+            </div>
+            <span className="text-[11px] font-bold uppercase tracking-wider text-surface-muted">
+              Origin (0 km)
+            </span>
+            <span className="text-sm font-extrabold text-surface-darkCharcoal">
+              {originDistrict}
+            </span>
+            <span className="text-xs text-surface-muted">
+              Farm loading point
+            </span>
+          </div>
+
+          {/* Milestone 2: En-Route Waypoint */}
+          <div className="flex flex-col items-center text-center">
+            <div className="w-6 h-6 rounded-full bg-amber-500 text-white flex items-center justify-center font-bold text-xs ring-4 ring-amber-100 shadow-sm mb-2">
+              2
+            </div>
+            <span className="text-[11px] font-bold uppercase tracking-wider text-amber-700">
+              En-Route (~{midKm} km)
+            </span>
+            <span className="text-sm font-extrabold text-surface-darkCharcoal">
+              Highway Dhabas &amp; Hubs
+            </span>
+            <span className="text-xs text-surface-muted">
+              Offload 100–300 kg @ premium
+            </span>
+          </div>
+
+          {/* Milestone 3: Destination APMC Mandi */}
+          <div className="flex flex-col items-end text-right">
+            <div className="w-6 h-6 rounded-full bg-forest text-white flex items-center justify-center font-bold text-xs ring-4 ring-emerald-100 shadow-sm mb-2">
+              3
+            </div>
+            <span className="text-[11px] font-bold uppercase tracking-wider text-forest">
+              Terminal ({dist} km)
+            </span>
+            <span className="text-sm font-extrabold text-surface-darkCharcoal">
+              {destinationDistrict} Mandi
+            </span>
+            <span className="text-xs text-surface-muted">
+              Auction remaining lot
+            </span>
+          </div>
+        </div>
+
+        {/* Quick Corridor Discovered Buyers Strip */}
+        <div className="mt-8 pt-5 border-t border-emerald-900/10">
+          <div className="flex items-center justify-between mb-3">
+            <span className="text-xs font-bold uppercase tracking-wider text-surface-muted">
+              Verified Commercial Buyers Located Along This Highway:
+            </span>
+            <span className="text-xs text-forest font-bold">
+              {buyers.length} Buyers Ready
+            </span>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+            {buyers.slice(0, 3).map((b) => {
+              const comm = b.commodities[0];
+              return (
+                <div
+                  key={b.id}
+                  onClick={() => onSelectBuyer && onSelectBuyer(b)}
+                  className="p-3.5 rounded-2xl bg-[#F8FAF7] hover:bg-forest-lightSage/50 border border-emerald-900/10 hover:border-forest/40 transition-all cursor-pointer flex items-center justify-between group"
+                >
+                  <div className="space-y-0.5">
+                    <div className="flex items-center gap-1.5">
+                      <span className="text-xs font-bold text-surface-darkCharcoal group-hover:text-forest transition-colors">
+                        {b.name}
+                      </span>
+                    </div>
+                    <div className="text-[11px] text-surface-muted flex items-center gap-1">
+                      <MapPin className="w-3 h-3 text-forest" />
+                      <span>{b.district} ({b.distanceFromOriginKm || midKm} km)</span>
+                    </div>
+                  </div>
+
+                  <div className="text-right">
+                    <span className="text-xs font-black text-forest font-mono block">
+                      ₹{comm?.quotedPricePerKg ? comm.quotedPricePerKg.toFixed(2) : '27.50'}/kg
+                    </span>
+                    <span className="text-[10px] text-emerald-700 font-semibold bg-emerald-100 px-2 py-0.5 rounded-full inline-block">
+                      Buys {comm?.buyingCapacityKg || 200} kg
+                    </span>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      </div>
+
+      {/* Footer Info Banner */}
+      <div className="flex flex-wrap items-center justify-between text-xs text-surface-muted pt-4 border-t border-emerald-900/10 mt-3">
+        <div className="flex items-center gap-1.5 text-forest font-semibold">
+          <ShieldCheck className="w-4 h-4 text-forest" />
+          <span>FSSAI / APMC Registered Buyers — Direct cash or UPI settlement at waypoint</span>
+        </div>
+        <span>Click any buyer card below to simulate split-lot net earnings</span>
       </div>
     </div>
   );

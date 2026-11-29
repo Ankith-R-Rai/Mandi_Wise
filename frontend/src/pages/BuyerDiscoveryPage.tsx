@@ -134,31 +134,31 @@ export const BuyerDiscoveryPage: React.FC = () => {
     <div className="w-full min-h-screen bg-[#EDF5F0] pt-28 pb-20 px-4 sm:px-6 lg:px-8">
       <div className="max-w-7xl mx-auto space-y-6">
         {/* Page Hero Header */}
-        <div className="bg-white/80 dark:bg-stone-900/80 backdrop-blur-md border border-stone-200 dark:border-stone-800 rounded-3xl p-6 md:p-8 shadow-sm">
+        <div className="bg-white border border-emerald-900/10 rounded-3xl p-6 sm:p-8 shadow-sm">
           <div className="flex flex-wrap items-center justify-between gap-4">
             <div>
-              <div className="inline-flex items-center gap-2 bg-emerald-100 dark:bg-emerald-950/70 text-emerald-800 dark:text-emerald-300 text-xs font-bold px-3 py-1 rounded-full mb-2 border border-emerald-300/50">
-                <Store className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
+              <div className="inline-flex items-center gap-2 bg-forest-lightSage text-forest text-xs font-bold px-3 py-1 rounded-full mb-2 border border-forest-sage">
+                <Store className="w-3.5 h-3.5 text-forest" />
                 <span>Highway Commercial Transit Discovery</span>
               </div>
-              <h1 className="text-2xl sm:text-3xl font-black text-stone-900 dark:text-stone-100 tracking-tight">
-                En-Route Buyer Discovery & Deal Audit
+              <h1 className="text-2xl sm:text-3xl font-extrabold text-surface-darkCharcoal tracking-tight">
+                En-Route Buyer Discovery &amp; Split-Lot Deal Audit
               </h1>
-              <p className="text-sm text-stone-600 dark:text-stone-400 mt-1 max-w-2xl">
-                Discover pre-qualified commercial buyers (highway dhabas, cloud kitchens, bulk caterers, and residential collectives) along your transit highway. Sell directly at higher prices while cutting fuel and APMC cess expenses.
+              <p className="text-xs sm:text-sm text-surface-muted mt-1 max-w-2xl">
+                Discover pre-qualified commercial buyers (highway dhabas, cloud kitchens, bulk caterers, and residential collectives) along your transit highway. Drop off a partial lot (100–300 kg) at premium prices en-route and sell the remainder at the APMC Mandi.
               </p>
             </div>
 
             {/* Price benchmark pill */}
-            <div className="bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-800/60 p-4 rounded-2xl text-right">
-              <span className="text-[11px] font-bold uppercase tracking-wider text-stone-500 dark:text-stone-400 block">
+            <div className="bg-[#F8FAF7] border border-emerald-900/10 p-4 rounded-2xl text-right">
+              <span className="text-[11px] font-bold uppercase tracking-wider text-surface-muted block">
                 APMC Baseline ({selectedCommodity})
               </span>
-              <div className="text-xl font-black text-emerald-700 dark:text-emerald-400 font-mono">
+              <div className="text-xl font-black text-forest font-mono mt-0.5">
                 ₹{routeResponse?.mandiModalPricePerKg.toFixed(2) || '22.00'} / kg
               </div>
-              <span className="text-[11px] text-emerald-800 dark:text-emerald-300 font-medium">
-                Buyer quotes start +₹3 to +₹7 above Mandi
+              <span className="text-[11px] text-surface-charcoal font-medium">
+                Buyer quotes start +₹3 to +₹6 above Mandi
               </span>
             </div>
           </div>
@@ -209,7 +209,7 @@ export const BuyerDiscoveryPage: React.FC = () => {
           />
         )}
 
-        {/* Ultra-Fast Highway Canvas Route Visualizer */}
+        {/* Accurate Misty Ghats Highway Route Progression Matrix */}
         {routeResponse && (
           <FastHighwayVisualizer
             originDistrict={originDistrict}
@@ -224,15 +224,15 @@ export const BuyerDiscoveryPage: React.FC = () => {
         {/* Buyers Results Grid */}
         <div className="space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <h2 className="text-lg font-bold text-stone-900 dark:text-stone-100 flex items-center gap-2">
+            <h2 className="text-lg font-bold text-surface-darkCharcoal flex items-center gap-2">
               <span>Discovered Commercial Buyers</span>
-              <span className="text-xs bg-emerald-100 dark:bg-emerald-900/60 text-emerald-800 dark:text-emerald-300 font-bold px-2.5 py-0.5 rounded-full">
+              <span className="text-xs bg-forest-lightSage text-forest font-bold px-2.5 py-0.5 rounded-full border border-forest-sage">
                 {allVisibleBuyers.length} Available
               </span>
             </h2>
 
-            <div className="text-xs text-stone-500 dark:text-stone-400">
-              Showing buyers quoting for <strong>{selectedCommodity}</strong> along{' '}
+            <div className="text-xs text-surface-muted">
+              Quoting for <strong>{selectedCommodity}</strong> along{' '}
               <strong>{originDistrict} → {destinationDistrict}</strong>
             </div>
           </div>
@@ -242,7 +242,7 @@ export const BuyerDiscoveryPage: React.FC = () => {
               {[1, 2, 3].map((n) => (
                 <div
                   key={n}
-                  className="bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 rounded-2xl p-6 h-64 animate-pulse"
+                  className="bg-white border border-emerald-900/10 rounded-2xl p-6 h-64 animate-pulse"
                 />
               ))}
             </div>
@@ -259,17 +259,17 @@ export const BuyerDiscoveryPage: React.FC = () => {
               ))}
             </div>
           ) : (
-            <div className="bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 rounded-2xl p-12 text-center space-y-3">
-              <Store className="w-12 h-12 text-stone-400 mx-auto" />
-              <h3 className="text-base font-bold text-stone-800 dark:text-stone-200">
+            <div className="bg-white border border-emerald-900/10 rounded-2xl p-12 text-center space-y-3">
+              <Store className="w-12 h-12 text-surface-muted mx-auto" />
+              <h3 className="text-base font-bold text-surface-darkCharcoal">
                 No buyers found for the active filter combination
               </h3>
-              <p className="text-xs text-stone-500 dark:text-stone-400 max-w-md mx-auto">
+              <p className="text-xs text-surface-muted max-w-md mx-auto">
                 Try unchecking verified-only, clearing the landmark search, or selecting another transit corridor stage.
               </p>
               <button
                 onClick={handleResetFilters}
-                className="inline-flex items-center gap-1.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs py-2 px-4 rounded-xl transition-colors"
+                className="inline-flex items-center gap-1.5 bg-forest hover:bg-forest-deep text-white font-bold text-xs py-2 px-4 rounded-xl transition-colors cursor-pointer"
               >
                 <RotateCcw className="w-3.5 h-3.5" />
                 <span>Reset All Filters</span>
@@ -279,14 +279,14 @@ export const BuyerDiscoveryPage: React.FC = () => {
         </div>
 
         {/* Advisory / Disclaimer Banner */}
-        <div className="bg-amber-50/70 dark:bg-amber-950/30 border border-amber-200/80 dark:border-amber-800/50 rounded-2xl p-4 flex items-start gap-3 text-xs text-amber-900 dark:text-amber-300">
-          <Info className="w-4 h-4 text-amber-600 mt-0.5 shrink-0" />
+        <div className="bg-[#F8FAF7] border border-emerald-900/10 rounded-2xl p-4 flex items-start gap-3 text-xs text-surface-charcoal">
+          <Info className="w-4 h-4 text-forest mt-0.5 shrink-0" />
           <p>
-            <strong>Direct Discovery Platform Disclaimer:</strong> MandiWise enables transparent price discovery between farmers and commercial bulk buyers along transit corridors. While listed buyers carry registered APMC or FSSAI trade credentials, weighment and payment settlement should be completed upon physical handover at the designated waypoint.
+            <strong className="text-surface-darkCharcoal">Split-Lot Direct Delivery Guidance:</strong> MandiWise enables transparent price discovery for partial en-route drops before continuing to the APMC Mandi. Direct sales to registered commercial buyers are legally exempt from APMC cess. Confirm weight and payment on handover at the buyer waypoint.
           </p>
         </div>
 
-        {/* Deal Audit Modal */}
+        {/* Split-Lot Deal Audit Modal */}
         {auditBuyer && (
           <DealAuditModal
             buyer={auditBuyer}

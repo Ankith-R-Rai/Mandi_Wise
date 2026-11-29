@@ -76,7 +76,7 @@ public class BuyerService {
         BigDecimal benchmarkPrice = resolveBenchmarkPrice(normalizedComm);
         response.setMandiModalPricePerKg(benchmarkPrice);
 
-        // Calculate baseline Mandi net earnings
+        // Baseline 100% Mandi net earnings
         BigDecimal mandiGross = benchmarkPrice.multiply(BigDecimal.valueOf(qty));
         BigDecimal mandiTransport = BigDecimal.valueOf(route.getTotalDistanceKm() * 4.5 * (qty / 1000.0))
                 .setScale(2, RoundingMode.HALF_UP);
@@ -119,7 +119,6 @@ public class BuyerService {
                 destinationList.add(dto);
             } else {
                 dto.setStage("EN_ROUTE");
-                // Calculate waypoint distance
                 int wpIndex = routeDistricts.indexOf(buyerDist);
                 double approxKm = (wpIndex > 0 && routeDistricts.size() > 1)
                         ? (route.getTotalDistanceKm() * wpIndex) / (routeDistricts.size() - 1)
@@ -175,7 +174,7 @@ public class BuyerService {
     }
 
     /**
-     * Performs financial deal audit comparing Mandi Auction path vs En-Route Direct Deal path.
+     * Performs split-lot deal audit comparing 100% Mandi Auction vs Hybrid (Partial En-Route Sale + Mandi Remainder).
      */
     public DealAuditResponseDto calculateDealAudit(DealAuditRequestDto request) {
         if (request.getBuyerId() == null) {
@@ -187,7 +186,7 @@ public class BuyerService {
 
         String orig = request.getOriginDistrict() != null ? request.getOriginDistrict() : "Kolar";
         String dest = request.getDestinationDistrict() != null ? request.getDestinationDistrict() : "Bengaluru Urban";
-        double qty = request.getQuantityKg() > 0 ? request.getQuantityKg() : 1000.0;
+        double totalQty = request.getQuantityKg() > 0 ? request.getQuantityKg() : 1000.0;
         double ratePerKm = request.getTransportRatePerKm() != null && request.getTransportRatePerKm() > 0
                 ? request.getTransportRatePerKm()
                 : 4.5;
@@ -205,6 +204,17 @@ public class BuyerService {
 
         String commName = bc != null ? bc.getCommodity().getName() : commReq;
         BigDecimal benchmarkMandiPrice = resolveBenchmarkPrice(commName.toLowerCase());
+        int buyerCapacity = bc != null ? bc.getBuyingCapacityKg() : 250;
+
+        // Split-lot allocation: volume sold to buyer vs remainder to mandi
+        double buyerVolume;
+        if (request.getBuyerVolumeKg() != null && request.getBuyerVolumeKg() > 0) {
+            buyerVolume = Math.min(request.getBuyerVolumeKg(), totalQty);
+        } else {
+            // Default: sell realistic portion (up to capacity, e.g. 200 kg out of 1000 kg)
+            buyerVolume = Math.min(totalQty, buyerCapacity > 0 ? buyerCapacity : 200.0);
+        }
+        double mandiVolume = Math.max(0.0, totalQty - buyerVolume);
 
         // Quoted / Negotiated price
         BigDecimal directPrice;
@@ -231,37 +241,46 @@ public class BuyerService {
                     ? (distToMandi * wpIndex) / (corridor.getFullPath().size() - 1)
                     : distToMandi / 2.0;
         }
-        double fuelSavingsDist = Math.max(0.0, distToMandi - distToBuyer);
 
-        // 1. Mandi Auction Path
-        BigDecimal mandiGross = benchmarkMandiPrice.multiply(BigDecimal.valueOf(qty)).setScale(2, RoundingMode.HALF_UP);
-        BigDecimal mandiTransport = BigDecimal.valueOf(distToMandi * ratePerKm * (qty / 1000.0)).setScale(2, RoundingMode.HALF_UP);
+        // 1. BASELINE: 100% Sold at APMC Mandi
+        BigDecimal mandiGross = benchmarkMandiPrice.multiply(BigDecimal.valueOf(totalQty)).setScale(2, RoundingMode.HALF_UP);
+        BigDecimal mandiTransport = BigDecimal.valueOf(distToMandi * ratePerKm * (totalQty / 1000.0)).setScale(2, RoundingMode.HALF_UP);
         BigDecimal mandiCess = mandiGross.multiply(new BigDecimal("0.035")).setScale(2, RoundingMode.HALF_UP);
         BigDecimal mandiNet = mandiGross.subtract(mandiTransport).subtract(mandiCess).setScale(2, RoundingMode.HALF_UP);
 
-        // 2. Direct En-Route Deal Path
-        BigDecimal directGross = directPrice.multiply(BigDecimal.valueOf(qty)).setScale(2, RoundingMode.HALF_UP);
-        BigDecimal directTransport = BigDecimal.valueOf(distToBuyer * ratePerKm * (qty / 1000.0)).setScale(2, RoundingMode.HALF_UP);
-        BigDecimal directCommission = BigDecimal.ZERO.setScale(2, RoundingMode.HALF_UP);
-        BigDecimal directNet = directGross.subtract(directTransport).setScale(2, RoundingMode.HALF_UP);
+        // 2. HYBRID STRATEGY: Partial Sold En-Route to Buyer + Remainder Sold at Mandi
+        BigDecimal buyerPortionGross = directPrice.multiply(BigDecimal.valueOf(buyerVolume)).setScale(2, RoundingMode.HALF_UP);
+        BigDecimal mandiPortionGross = benchmarkMandiPrice.multiply(BigDecimal.valueOf(mandiVolume)).setScale(2, RoundingMode.HALF_UP);
+        BigDecimal hybridTotalGross = buyerPortionGross.add(mandiPortionGross).setScale(2, RoundingMode.HALF_UP);
 
-        // 3. Advantage
-        BigDecimal netFarmerAdvantage = directNet.subtract(mandiNet).setScale(2, RoundingMode.HALF_UP);
+        // Freight: if remaining volume continues to mandi, full route freight applies. If whole lot sold to buyer, freight is to buyer.
+        BigDecimal hybridTransport = (mandiVolume > 0)
+                ? mandiTransport
+                : BigDecimal.valueOf(distToBuyer * ratePerKm * (totalQty / 1000.0)).setScale(2, RoundingMode.HALF_UP);
+
+        // APMC Cess applies ONLY to the mandi portion (direct gate sale to buyer is legally exempt)
+        BigDecimal hybridMandiCess = mandiPortionGross.multiply(new BigDecimal("0.035")).setScale(2, RoundingMode.HALF_UP);
+        BigDecimal hybridNet = hybridTotalGross.subtract(hybridTransport).subtract(hybridMandiCess).setScale(2, RoundingMode.HALF_UP);
+
+        // 3. Net Economic Advantage
+        BigDecimal netFarmerAdvantage = hybridNet.subtract(mandiNet).setScale(2, RoundingMode.HALF_UP);
         boolean isDirectDealBetter = netFarmerAdvantage.compareTo(BigDecimal.ZERO) > 0;
-        BigDecimal grossDiff = directGross.subtract(mandiGross).setScale(2, RoundingMode.HALF_UP);
-        BigDecimal transportSavings = mandiTransport.subtract(directTransport).setScale(2, RoundingMode.HALF_UP);
-        BigDecimal commissionSavings = mandiCess;
+        BigDecimal grossBoost = hybridTotalGross.subtract(mandiGross).setScale(2, RoundingMode.HALF_UP);
+        BigDecimal cessSavings = mandiCess.subtract(hybridMandiCess).setScale(2, RoundingMode.HALF_UP);
 
         DealAuditResponseDto response = new DealAuditResponseDto();
         response.setBuyerName(buyer.getName());
         response.setBuyerType(buyer.getBuyerType());
         response.setVerificationStatus(buyer.getVerificationStatus());
         response.setCommodityName(commName);
-        response.setQuantityKg(qty);
+
+        response.setTotalLotKg(totalQty);
+        response.setBuyerVolumeKg(buyerVolume);
+        response.setMandiVolumeKg(mandiVolume);
+        response.setBuyerCapacityKg(buyerCapacity);
 
         response.setDistanceToMandiKm(distToMandi);
         response.setDistanceToBuyerKm(Math.round(distToBuyer * 10.0) / 10.0);
-        response.setFuelSavingsDistanceKm(Math.round(fuelSavingsDist * 10.0) / 10.0);
 
         response.setMandiModalPricePerKg(benchmarkMandiPrice);
         response.setMandiGrossRevenue(mandiGross);
@@ -270,26 +289,29 @@ public class BuyerService {
         response.setMandiNetEarnings(mandiNet);
 
         response.setDirectAgreedPricePerKg(directPrice);
-        response.setDirectGrossRevenue(directGross);
-        response.setDirectTransportCost(directTransport);
-        response.setDirectCommission(directCommission);
-        response.setDirectNetEarnings(directNet);
+        response.setBuyerPortionGrossRevenue(buyerPortionGross);
+        response.setMandiPortionGrossRevenue(mandiPortionGross);
+        response.setHybridTotalGrossRevenue(hybridTotalGross);
+        response.setHybridTransportCost(hybridTransport);
+        response.setHybridMandiCess(hybridMandiCess);
+        response.setHybridNetEarnings(hybridNet);
 
         response.setNetFarmerAdvantage(netFarmerAdvantage);
         response.setDirectDealBetter(isDirectDealBetter);
-        response.setGrossRevenueDifference(grossDiff);
-        response.setTransportCostSavings(transportSavings);
-        response.setCommissionSavings(commissionSavings);
+        response.setGrossRevenueBoost(grossBoost);
+        response.setCommissionSavings(cessSavings);
 
         String summary = String.format(
-                "Direct sale to %s yields an extra ₹%s (+%.1f%%) in farmer net earnings over APMC Mandi, driven by +₹%s/kg price premium, ₹%s fuel savings (%s km shorter transit), and ₹%s saved in mandi cess/commissions.",
+                "By selling a partial volume of %.0f kg to %s @ ₹%s/kg and delivering the remaining %.0f kg to APMC Mandi @ ₹%s/kg, your total take-home net profit increases by +₹%s (+%.1f%%) over selling the entire lot at the mandi auction. This is driven by a +₹%s revenue boost and ₹%s saved in legally exempt APMC cess.",
+                buyerVolume,
                 buyer.getName(),
+                directPrice.toPlainString(),
+                mandiVolume,
+                benchmarkMandiPrice.toPlainString(),
                 netFarmerAdvantage.toPlainString(),
                 mandiNet.compareTo(BigDecimal.ZERO) > 0 ? netFarmerAdvantage.divide(mandiNet, 4, RoundingMode.HALF_UP).multiply(BigDecimal.valueOf(100)).doubleValue() : 0.0,
-                directPrice.subtract(benchmarkMandiPrice).toPlainString(),
-                transportSavings.toPlainString(),
-                Math.round(fuelSavingsDist),
-                commissionSavings.toPlainString()
+                grossBoost.toPlainString(),
+                cessSavings.toPlainString()
         );
         response.setAuditSummary(summary);
 
@@ -354,11 +376,8 @@ public class BuyerService {
 
     private boolean isGradeCompatible(String cropGrade, String minGradeAccepted) {
         if (cropGrade == null || minGradeAccepted == null) return true;
-        // Grade ranking: Grade A > Grade B > Grade C
         int cropRank = gradeRank(cropGrade);
         int buyerReqRank = gradeRank(minGradeAccepted);
-        // Buyer accepts anything equal to or better than minGradeAccepted
-        // Grade A (3) >= Grade B (2) -> OK
         return cropRank >= buyerReqRank;
     }
 

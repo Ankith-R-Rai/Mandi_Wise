@@ -3,12 +3,11 @@ import { createPortal } from 'react-dom';
 import {
   X,
   Calculator,
-  Truck,
   ShieldCheck,
-  Sparkles,
   TrendingUp,
-  Percent,
   MessageCircle,
+  Truck,
+  Percent,
   CheckCircle2,
   Loader2,
 } from 'lucide-react';
@@ -44,13 +43,18 @@ export const DealAuditModal: React.FC<DealAuditModalProps> = ({
 
   const initialQuoted = matchedComm?.quotedPricePerKg || 27.5;
   const benchmarkMandi = matchedComm?.mandiPriceBenchmarkPerKg || 22.0;
-  const retailCap = matchedComm?.retailMarketPricePerKg || benchmarkMandi + 14.0;
+  const buyerCapacity = matchedComm?.buyingCapacityKg || 250;
+  const maxPartialAllocation = Math.min(quantityKg, Math.max(buyerCapacity, 300));
 
+  // States
+  const [buyerVolume, setBuyerVolume] = useState<number>(
+    Math.min(quantityKg, buyerCapacity > 0 ? buyerCapacity : 200)
+  );
   const [negotiatedPrice, setNegotiatedPrice] = useState<number>(initialQuoted);
   const [audit, setAudit] = useState<DealAuditResponse | null>(null);
   const [loading, setLoading] = useState<boolean>(true);
 
-  // Trigger audit calculation whenever negotiated price changes
+  // Recalculate audit whenever parameters change
   useEffect(() => {
     let isCancelled = false;
     setLoading(true);
@@ -60,6 +64,7 @@ export const DealAuditModal: React.FC<DealAuditModalProps> = ({
         buyerId: buyer.id,
         commodityName,
         quantityKg,
+        buyerVolumeKg: buyerVolume,
         originDistrict,
         destinationDistrict,
         negotiatedPricePerKg: negotiatedPrice,
@@ -81,47 +86,49 @@ export const DealAuditModal: React.FC<DealAuditModalProps> = ({
     return () => {
       isCancelled = true;
     };
-  }, [buyer.id, commodityName, quantityKg, originDistrict, destinationDistrict, negotiatedPrice]);
+  }, [buyer.id, commodityName, quantityKg, buyerVolume, originDistrict, destinationDistrict, negotiatedPrice]);
 
   const handleWhatsAppConfirm = () => {
     if (!audit) return;
     const rawPhone = buyer.phoneNumber.replace(/[^0-9]/g, '');
     const phone = rawPhone.startsWith('91') ? rawPhone : `91${rawPhone}`;
     const text = encodeURIComponent(
-      `Hello ${buyer.name}, I reviewed your MandiWise listing for ${commodityName}. I propose a direct en-route delivery of ${quantityKg} kg at ₹${negotiatedPrice.toFixed(2)}/kg. Gross Total: ₹${audit.directGrossRevenue.toLocaleString('en-IN')}. Please confirm acceptance.`
+      `Hello ${buyer.name}, I reviewed your MandiWise listing for ${commodityName}. I propose an en-route drop-off of ${Math.round(buyerVolume)} kg at ₹${negotiatedPrice.toFixed(2)}/kg (Total: ₹${(buyerVolume * negotiatedPrice).toLocaleString('en-IN')}). Please confirm acceptance.`
     );
     window.open(`https://wa.me/${phone}?text=${text}`, '_blank');
   };
 
+  const mandiRemainingVolume = Math.max(0, quantityKg - buyerVolume);
+
   return createPortal(
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-fade-in">
-      <div className="relative w-full max-w-4xl bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 rounded-3xl shadow-2xl overflow-hidden flex flex-col max-h-[92vh] text-stone-900 dark:text-stone-100">
-        {/* Modal Header */}
-        <div className="flex items-center justify-between px-6 py-4 border-b border-stone-200 dark:border-stone-800 bg-stone-50 dark:bg-stone-950">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm animate-fade-in">
+      <div className="relative w-full max-w-3xl bg-white border border-emerald-900/15 rounded-3xl shadow-2xl overflow-hidden flex flex-col max-h-[92vh] text-surface-charcoal">
+        {/* Clean Modal Header */}
+        <div className="flex items-center justify-between px-6 py-5 border-b border-emerald-900/10 bg-[#F5F9F6]">
           <div className="flex items-center gap-3">
-            <div className="p-2.5 rounded-2xl bg-emerald-100 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300 border border-emerald-300/60 dark:border-emerald-800">
+            <div className="p-2.5 rounded-2xl bg-forest-lightSage text-forest border border-forest-sage">
               <Calculator className="w-5 h-5" />
             </div>
             <div>
               <div className="flex items-center gap-2">
-                <span className="text-xs font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-400">
-                  Decision 2: Direct Deal Financial Audit
+                <span className="text-xs font-bold uppercase tracking-wider text-forest bg-white px-2.5 py-0.5 rounded-full border border-emerald-900/10">
+                  Split-Lot Route Profit Audit
                 </span>
                 {buyer.verificationStatus === 'VERIFIED' && (
-                  <span className="inline-flex items-center gap-1 text-[10px] font-bold text-emerald-700 dark:text-emerald-300 bg-emerald-100 dark:bg-emerald-900/60 px-2 py-0.5 rounded-full">
-                    <ShieldCheck className="w-3 h-3" />
+                  <span className="inline-flex items-center gap-1 text-[11px] font-bold text-emerald-700 bg-emerald-100 px-2.5 py-0.5 rounded-full">
+                    <ShieldCheck className="w-3.5 h-3.5" />
                     Verified
                   </span>
                 )}
               </div>
-              <h3 className="text-base font-bold text-stone-900 dark:text-stone-100">
-                {buyer.name} — En-Route Trade Audit
+              <h3 className="text-base font-bold text-surface-darkCharcoal mt-0.5">
+                {buyer.name} — Partial En-Route Sale + Mandi Remainder
               </h3>
             </div>
           </div>
           <button
             onClick={onClose}
-            className="p-2 text-stone-500 hover:text-stone-900 dark:hover:text-stone-100 hover:bg-stone-200 dark:hover:bg-stone-800 rounded-xl transition-colors cursor-pointer"
+            className="p-2 text-surface-muted hover:text-surface-darkCharcoal hover:bg-forest-lightSage/50 rounded-xl transition-colors cursor-pointer"
             aria-label="Close"
           >
             <X className="w-5 h-5" />
@@ -129,110 +136,142 @@ export const DealAuditModal: React.FC<DealAuditModalProps> = ({
         </div>
 
         {/* Modal Body */}
-        <div className="p-6 overflow-y-auto space-y-6">
-          {/* Top Info Banner */}
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 p-4 rounded-2xl bg-stone-50 dark:bg-stone-800/60 border border-stone-200 dark:border-stone-700">
+        <div className="p-6 overflow-y-auto space-y-5">
+          {/* Produce Summary Strip */}
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 p-4 rounded-2xl bg-[#F8FAF7] border border-emerald-900/10">
             <div>
-              <span className="text-[11px] font-bold text-stone-500 dark:text-stone-400 uppercase tracking-wider block">
-                Crop & Volume
+              <span className="text-[11px] font-bold text-surface-muted uppercase tracking-wider block">
+                Total Truckload
               </span>
-              <div className="flex items-center gap-1.5 mt-0.5">
+              <div className="flex items-center gap-1.5 mt-0.5 font-bold text-surface-darkCharcoal text-sm">
                 <CommodityIcon commodity={commodityName} size={16} />
-                <span className="text-sm font-bold text-stone-900 dark:text-stone-100">
-                  {quantityKg.toLocaleString()} kg {commodityName}
-                </span>
+                <span>{quantityKg.toLocaleString()} kg {commodityName}</span>
               </div>
             </div>
             <div>
-              <span className="text-[11px] font-bold text-stone-500 dark:text-stone-400 uppercase tracking-wider block">
-                Transit Corridor
+              <span className="text-[11px] font-bold text-surface-muted uppercase tracking-wider block">
+                Transit Highway
               </span>
-              <span className="text-sm font-bold text-stone-900 dark:text-stone-100">
+              <span className="text-sm font-bold text-surface-darkCharcoal block mt-0.5">
                 {originDistrict} → {destinationDistrict}
               </span>
             </div>
             <div>
-              <span className="text-[11px] font-bold text-stone-500 dark:text-stone-400 uppercase tracking-wider block">
-                Mandi Benchmark
+              <span className="text-[11px] font-bold text-surface-muted uppercase tracking-wider block">
+                Mandi Benchmark Rate
               </span>
-              <span className="text-sm font-bold text-amber-600 dark:text-amber-400">
+              <span className="text-sm font-bold text-amber-700 font-mono block mt-0.5">
                 ₹{benchmarkMandi.toFixed(2)} / kg
               </span>
             </div>
             <div>
-              <span className="text-[11px] font-bold text-stone-500 dark:text-stone-400 uppercase tracking-wider block">
-                Buyer Quoted Rate
+              <span className="text-[11px] font-bold text-surface-muted uppercase tracking-wider block">
+                Buyer Offered Rate
               </span>
-              <span className="text-sm font-bold text-emerald-600 dark:text-emerald-400">
-                ₹{initialQuoted.toFixed(2)} / kg
+              <span className="text-sm font-bold text-forest font-mono block mt-0.5">
+                ₹{negotiatedPrice.toFixed(2)} / kg
               </span>
             </div>
           </div>
 
-          {/* Interactive Negotiation Slider */}
-          <div className="p-4 rounded-2xl bg-emerald-50/60 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-800/60">
+          {/* Realistic Split-Lot Volume Controller */}
+          <div className="p-4 rounded-2xl bg-forest-lightSage/40 border border-forest-sage">
             <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
-              <label className="text-xs font-bold uppercase tracking-wider text-emerald-800 dark:text-emerald-300 flex items-center gap-1.5">
-                <Sparkles className="w-3.5 h-3.5 text-emerald-600" />
-                <span>Simulate Negotiated Price Per Kg</span>
+              <label className="text-xs font-bold uppercase tracking-wider text-forest flex items-center gap-1.5">
+                <span>Produce Lot Split Allocation</span>
+                {loading && <Loader2 className="w-3.5 h-3.5 animate-spin text-forest" />}
               </label>
-              <div className="flex items-center gap-2">
-                {loading && <Loader2 className="w-3.5 h-3.5 animate-spin text-emerald-600" />}
-                <span className="text-xs text-stone-500 dark:text-stone-400">Agreed Price:</span>
-                <span className="text-base font-black text-emerald-700 dark:text-emerald-300 bg-white dark:bg-stone-800 px-3 py-1 rounded-xl border border-emerald-300 dark:border-emerald-700 shadow-sm font-mono">
-                  ₹{negotiatedPrice.toFixed(2)} / kg
+              <div className="flex items-center gap-2 text-xs">
+                <span className="text-surface-muted">Allocated to Buyer:</span>
+                <span className="font-mono font-bold text-forest bg-white px-2.5 py-1 rounded-lg border border-forest-sage shadow-xs">
+                  {Math.round(buyerVolume)} kg
                 </span>
+                <span className="text-surface-muted">| To Mandi:</span>
+                <span className="font-mono font-bold text-surface-darkCharcoal bg-white px-2.5 py-1 rounded-lg border border-emerald-900/10 shadow-xs">
+                  {Math.round(mandiRemainingVolume)} kg
+                </span>
+              </div>
+            </div>
+
+            <div className="space-y-1.5">
+              <input
+                type="range"
+                min={50}
+                max={maxPartialAllocation}
+                step={25}
+                value={buyerVolume}
+                onChange={(e) => setBuyerVolume(Number(e.target.value))}
+                className="w-full accent-forest cursor-pointer h-2 bg-emerald-200 rounded-lg"
+              />
+              <div className="flex justify-between text-[11px] text-surface-muted font-medium">
+                <span>Min: 50 kg</span>
+                <span className="text-forest font-semibold">
+                  Buyer Daily Capacity: ~{buyerCapacity} kg
+                </span>
+                <span>Max: {maxPartialAllocation} kg</span>
+              </div>
+            </div>
+          </div>
+
+          {/* Negotiated Price Adjustment Slider */}
+          <div className="p-4 rounded-2xl bg-[#F8FAF7] border border-emerald-900/10">
+            <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
+              <label className="text-xs font-bold uppercase tracking-wider text-surface-darkCharcoal">
+                Negotiate Agreed Rate with Buyer
+              </label>
+              <div className="font-mono font-bold text-forest bg-white px-3 py-1 rounded-xl border border-emerald-900/15 shadow-xs text-sm">
+                ₹{negotiatedPrice.toFixed(2)} / kg
               </div>
             </div>
 
             <div className="space-y-1">
               <input
                 type="range"
-                min={Math.max(10, Math.floor(benchmarkMandi - 2))}
-                max={Math.min(60, Math.ceil(retailCap))}
+                min={Math.max(12, Math.floor(benchmarkMandi))}
+                max={Math.min(60, Math.ceil(benchmarkMandi + 12))}
                 step={0.5}
                 value={negotiatedPrice}
                 onChange={(e) => setNegotiatedPrice(Number(e.target.value))}
-                className="w-full accent-emerald-600 cursor-pointer h-2 bg-emerald-200 dark:bg-emerald-900 rounded-lg"
+                className="w-full accent-forest cursor-pointer h-2 bg-stone-200 rounded-lg"
               />
-              <div className="flex justify-between text-[11px] text-stone-500 dark:text-stone-400 font-medium">
-                <span>Mandi Floor: ₹{(benchmarkMandi - 2).toFixed(2)}/kg</span>
-                <span className="text-emerald-700 dark:text-emerald-400 font-bold">
-                  Quoted: ₹{initialQuoted.toFixed(2)}/kg
+              <div className="flex justify-between text-[11px] text-surface-muted font-medium">
+                <span>Floor: Mandi Rate (₹{benchmarkMandi.toFixed(2)})</span>
+                <span className="text-forest font-bold">
+                  Premium: +₹{(negotiatedPrice - benchmarkMandi).toFixed(2)}/kg
                 </span>
-                <span>City Wholesale Ceiling: ₹{retailCap.toFixed(2)}/kg</span>
+                <span>City Retail: ₹{(benchmarkMandi + 12).toFixed(2)}</span>
               </div>
             </div>
           </div>
 
-          {/* Side-by-Side Financial Comparison Matrix */}
+          {/* Side-by-Side Comparison Receipts */}
           {audit && (
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              {/* Left Column: Mandi Auction Path */}
-              <div className="p-5 rounded-2xl bg-stone-50 dark:bg-stone-800/60 border border-stone-200 dark:border-stone-700 flex flex-col justify-between">
+              {/* Option A: 100% Sold at APMC Mandi */}
+              <div className="p-5 rounded-2xl bg-[#F9FAF8] border border-emerald-900/10 flex flex-col justify-between">
                 <div>
-                  <div className="flex items-center justify-between pb-3 mb-3 border-b border-stone-200 dark:border-stone-700">
-                    <span className="text-xs font-bold uppercase tracking-wider text-stone-500 dark:text-stone-400">
-                      Option A: APMC Mandi Auction
+                  <div className="flex items-center justify-between pb-3 mb-3 border-b border-emerald-900/10">
+                    <span className="text-xs font-bold uppercase tracking-wider text-surface-muted">
+                      Option A: Standard Mandi Sale
                     </span>
-                    <span className="text-xs font-bold text-amber-600 dark:text-amber-400">
-                      Standard Channel
+                    <span className="text-[11px] font-bold text-surface-muted bg-white px-2.5 py-0.5 rounded-full border border-emerald-900/10">
+                      100% Volume to Mandi
                     </span>
                   </div>
 
                   <div className="space-y-2.5 text-xs">
                     <div className="flex justify-between">
-                      <span className="text-stone-600 dark:text-stone-400">
-                        Gross Mandi Revenue ({quantityKg} kg × ₹{audit.mandiModalPricePerKg})
+                      <span className="text-surface-muted">
+                        Gross Mandi Auction ({quantityKg} kg × ₹{audit.mandiModalPricePerKg})
                       </span>
-                      <span className="font-bold font-mono">
+                      <span className="font-bold font-mono text-surface-darkCharcoal">
                         ₹{audit.mandiGrossRevenue.toLocaleString('en-IN', { minimumFractionDigits: 2 })}
                       </span>
                     </div>
 
-                    <div className="flex justify-between text-red-600 dark:text-red-400">
+                    <div className="flex justify-between text-rose-700">
                       <span className="flex items-center gap-1">
-                        <Truck className="w-3 h-3" />
+                        <Truck className="w-3.5 h-3.5" />
                         Full Transit Freight ({audit.distanceToMandiKm} km)
                       </span>
                       <span className="font-bold font-mono">
@@ -240,10 +279,10 @@ export const DealAuditModal: React.FC<DealAuditModalProps> = ({
                       </span>
                     </div>
 
-                    <div className="flex justify-between text-red-600 dark:text-red-400">
+                    <div className="flex justify-between text-rose-700">
                       <span className="flex items-center gap-1">
-                        <Percent className="w-3 h-3" />
-                        APMC Cess & Commission (3.5%)
+                        <Percent className="w-3.5 h-3.5" />
+                        APMC Market Cess &amp; Fee (3.5%)
                       </span>
                       <span className="font-bold font-mono">
                         - ₹{audit.mandiApmcCessAndCommission.toLocaleString('en-IN', { minimumFractionDigits: 2 })}
@@ -252,85 +291,113 @@ export const DealAuditModal: React.FC<DealAuditModalProps> = ({
                   </div>
                 </div>
 
-                <div className="mt-5 pt-3 border-t border-stone-200 dark:border-stone-700 flex items-center justify-between">
-                  <span className="text-xs font-bold uppercase text-stone-700 dark:text-stone-300">
-                    Mandi Net Earnings
+                <div className="mt-5 pt-3 border-t border-emerald-900/10 flex items-center justify-between">
+                  <span className="text-xs font-bold uppercase text-surface-darkCharcoal">
+                    Net Take-Home
                   </span>
-                  <span className="text-lg font-black text-stone-900 dark:text-stone-100 font-mono">
+                  <span className="text-lg font-black text-surface-darkCharcoal font-mono">
                     ₹{audit.mandiNetEarnings.toLocaleString('en-IN', { minimumFractionDigits: 2 })}
                   </span>
                 </div>
               </div>
 
-              {/* Right Column: Direct En-Route Deal Path */}
-              <div className="p-5 rounded-2xl bg-emerald-50/70 dark:bg-emerald-950/40 border border-emerald-300 dark:border-emerald-800 flex flex-col justify-between ring-2 ring-emerald-500/20 shadow-sm">
+              {/* Option B: Hybrid En-Route Strategy */}
+              <div className="p-5 rounded-2xl bg-white border-2 border-forest/30 flex flex-col justify-between shadow-xs">
                 <div>
-                  <div className="flex items-center justify-between pb-3 mb-3 border-b border-emerald-200 dark:border-emerald-800">
-                    <span className="text-xs font-bold uppercase tracking-wider text-emerald-800 dark:text-emerald-300">
-                      Option B: Direct En-Route Deal
+                  <div className="flex items-center justify-between pb-3 mb-3 border-b border-emerald-900/10">
+                    <span className="text-xs font-bold uppercase tracking-wider text-forest">
+                      Option B: Hybrid Route Deal
                     </span>
-                    <span className="text-xs font-bold text-emerald-700 dark:text-emerald-400 bg-emerald-100 dark:bg-emerald-900 px-2 py-0.5 rounded-full">
-                      Recommended Direct
+                    <span className="text-[11px] font-bold text-forest bg-forest-lightSage px-2.5 py-0.5 rounded-full border border-forest-sage">
+                      Recommended Strategy
                     </span>
                   </div>
 
                   <div className="space-y-2.5 text-xs">
                     <div className="flex justify-between">
-                      <span className="text-stone-700 dark:text-stone-300">
-                        Gross Revenue ({quantityKg} kg × ₹{audit.directAgreedPricePerKg})
+                      <span className="text-forest font-semibold">
+                        Direct Buyer ({Math.round(audit.buyerVolumeKg)} kg × ₹{audit.directAgreedPricePerKg})
                       </span>
-                      <span className="font-bold text-emerald-800 dark:text-emerald-300 font-mono">
-                        ₹{audit.directGrossRevenue.toLocaleString('en-IN', { minimumFractionDigits: 2 })}
+                      <span className="font-bold font-mono text-forest">
+                        ₹{audit.buyerPortionGrossRevenue.toLocaleString('en-IN', { minimumFractionDigits: 2 })}
                       </span>
                     </div>
 
-                    <div className="flex justify-between text-stone-600 dark:text-stone-400">
+                    <div className="flex justify-between">
+                      <span className="text-surface-muted">
+                        Mandi Remainder ({Math.round(audit.mandiVolumeKg)} kg × ₹{audit.mandiModalPricePerKg})
+                      </span>
+                      <span className="font-bold font-mono text-surface-darkCharcoal">
+                        ₹{audit.mandiPortionGrossRevenue.toLocaleString('en-IN', { minimumFractionDigits: 2 })}
+                      </span>
+                    </div>
+
+                    <div className="flex justify-between font-bold text-surface-darkCharcoal pt-1 border-t border-dashed border-emerald-900/10">
+                      <span>Combined Gross Revenue</span>
+                      <span className="font-mono text-forest">
+                        ₹{audit.hybridTotalGrossRevenue.toLocaleString('en-IN', { minimumFractionDigits: 2 })}
+                      </span>
+                    </div>
+
+                    <div className="flex justify-between text-surface-muted">
                       <span className="flex items-center gap-1">
-                        <Truck className="w-3 h-3 text-emerald-600" />
-                        Shorter Transit ({audit.distanceToBuyerKm} km)
+                        <Truck className="w-3.5 h-3.5" />
+                        Freight (covers full trip)
                       </span>
                       <span className="font-bold font-mono">
-                        - ₹{audit.directTransportCost.toLocaleString('en-IN', { minimumFractionDigits: 2 })}
+                        - ₹{audit.hybridTransportCost.toLocaleString('en-IN', { minimumFractionDigits: 2 })}
                       </span>
                     </div>
 
-                    <div className="flex justify-between text-emerald-700 dark:text-emerald-400 font-semibold">
+                    <div className="flex justify-between text-surface-muted">
                       <span className="flex items-center gap-1">
-                        <CheckCircle2 className="w-3 h-3" />
-                        APMC Cess / Agent Commission
+                        <Percent className="w-3.5 h-3.5 text-forest" />
+                        APMC Cess (on {Math.round(audit.mandiVolumeKg)} kg only)
                       </span>
-                      <span className="font-bold font-mono">₹0.00 (Exempt)</span>
+                      <span className="font-bold font-mono">
+                        - ₹{audit.hybridMandiCess.toLocaleString('en-IN', { minimumFractionDigits: 2 })}
+                      </span>
+                    </div>
+
+                    <div className="flex justify-between text-emerald-800 font-semibold bg-emerald-50 px-2 py-1 rounded-md">
+                      <span className="flex items-center gap-1">
+                        <CheckCircle2 className="w-3 h-3 text-forest" />
+                        Direct Sale APMC Cess Exemption
+                      </span>
+                      <span className="font-bold font-mono">
+                        +₹{audit.commissionSavings.toLocaleString('en-IN', { minimumFractionDigits: 2 })} saved
+                      </span>
                     </div>
                   </div>
                 </div>
 
-                <div className="mt-5 pt-3 border-t border-emerald-200 dark:border-emerald-800 flex items-center justify-between">
-                  <span className="text-xs font-bold uppercase text-emerald-900 dark:text-emerald-200">
-                    Direct Net Earnings
+                <div className="mt-5 pt-3 border-t border-emerald-900/10 flex items-center justify-between">
+                  <span className="text-xs font-bold uppercase text-forest">
+                    Combined Net Take-Home
                   </span>
-                  <span className="text-xl font-black text-emerald-700 dark:text-emerald-300 font-mono">
-                    ₹{audit.directNetEarnings.toLocaleString('en-IN', { minimumFractionDigits: 2 })}
+                  <span className="text-xl font-black text-forest font-mono">
+                    ₹{audit.hybridNetEarnings.toLocaleString('en-IN', { minimumFractionDigits: 2 })}
                   </span>
                 </div>
               </div>
             </div>
           )}
 
-          {/* Advantage Callout Bar */}
+          {/* Executive Net Advantage Banner */}
           {audit && (
-            <div className="p-4 rounded-2xl bg-gradient-to-r from-emerald-600 to-teal-700 text-white shadow-md">
+            <div className="p-4 rounded-2xl bg-gradient-to-r from-forest to-forest-deep text-white shadow-md">
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div className="flex items-center gap-3">
-                  <div className="p-2 rounded-xl bg-white/20 text-white">
+                  <div className="p-2.5 rounded-xl bg-white/15 text-white">
                     <TrendingUp className="w-6 h-6" />
                   </div>
                   <div>
-                    <span className="text-xs uppercase tracking-wider text-emerald-100 font-bold block">
+                    <span className="text-xs uppercase tracking-wider text-emerald-200 font-bold block">
                       Net Farmer Economic Advantage
                     </span>
                     <div className="text-2xl font-black font-mono">
                       +₹{audit.netFarmerAdvantage.toLocaleString('en-IN', { minimumFractionDigits: 2 })}
-                      <span className="text-sm font-semibold text-emerald-100 ml-2">
+                      <span className="text-xs font-semibold text-emerald-200 ml-2">
                         (+
                         {audit.mandiNetEarnings > 0
                           ? ((audit.netFarmerAdvantage / audit.mandiNetEarnings) * 100).toFixed(1)
@@ -341,10 +408,9 @@ export const DealAuditModal: React.FC<DealAuditModalProps> = ({
                   </div>
                 </div>
 
-                {/* Savings Pill breakdown */}
                 <div className="flex items-center gap-2 text-xs">
                   <span className="bg-white/15 px-3 py-1.5 rounded-xl">
-                    Fuel Saved: ₹{audit.transportCostSavings.toFixed(2)} ({audit.fuelSavingsDistanceKm} km)
+                    Rate Boost: +₹{audit.grossRevenueBoost.toFixed(2)}
                   </span>
                   <span className="bg-white/15 px-3 py-1.5 rounded-xl">
                     Cess Saved: ₹{audit.commissionSavings.toFixed(2)}
@@ -360,25 +426,25 @@ export const DealAuditModal: React.FC<DealAuditModalProps> = ({
         </div>
 
         {/* Modal Action Footer */}
-        <div className="flex flex-wrap items-center justify-between gap-3 px-6 py-4 border-t border-stone-200 dark:border-stone-800 bg-stone-50 dark:bg-stone-950">
-          <div className="text-xs text-stone-500 dark:text-stone-400">
-            Decision 3: Lock-in pre-agreed terms with buyer before dispatching truck.
+        <div className="flex flex-wrap items-center justify-between gap-3 px-6 py-4 border-t border-emerald-900/10 bg-[#F5F9F6]">
+          <div className="text-xs text-surface-muted">
+            Lock in partial lot with buyer before dispatching truck.
           </div>
 
           <div className="flex items-center gap-2">
             <button
               onClick={onClose}
-              className="px-4 py-2 text-stone-600 dark:text-stone-400 hover:text-stone-900 font-semibold text-xs rounded-xl"
+              className="px-4 py-2 text-surface-muted hover:text-surface-darkCharcoal font-semibold text-xs rounded-xl cursor-pointer"
             >
-              Cancel
+              Close
             </button>
 
             <button
               onClick={handleWhatsAppConfirm}
-              className="flex items-center gap-1.5 bg-emerald-600 hover:bg-emerald-700 active:bg-emerald-800 text-white font-bold py-2.5 px-4 rounded-xl shadow-sm text-xs transition-colors"
+              className="flex items-center gap-1.5 bg-forest hover:bg-forest-deep text-white font-bold py-2.5 px-4 rounded-xl shadow-sm text-xs transition-colors cursor-pointer"
             >
-              <MessageCircle className="w-4 h-4" />
-              <span>Confirm Deal on WhatsApp</span>
+              <MessageCircle className="w-4 h-4 text-emerald-200" />
+              <span>Lock-In {Math.round(buyerVolume)} kg on WhatsApp</span>
             </button>
           </div>
         </div>

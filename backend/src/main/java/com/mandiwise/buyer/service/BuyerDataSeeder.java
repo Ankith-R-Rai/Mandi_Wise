@@ -99,12 +99,12 @@ public class BuyerDataSeeder {
                 "+91 99001 56789", "mayura.highway@gmail.com", "NH-75 Hoskote Bypass, KM 32",
                 "Bengaluru Rural", "Karnataka", "NH-75", "Hoskote Highway Toll Plaza, KM 32",
                 new BigDecimal("13.0722"), new BigDecimal("77.7981"),
-                "VERIFIED", "FSSAI Registered Highway Food Hub (Consumes 400kg fresh daily)"
+                "VERIFIED", "FSSAI Registered Highway Food Hub (Consumes ~200kg fresh daily)"
         );
         b4.setOperatingHours("24 Hours Open");
-        addCommodity(b4, tomato, 500, "26.00", "22.00", "34.00", "Grade A");
-        addCommodity(b4, onion, 400, "31.00", "26.00", "40.00", "Grade B");
-        addCommodity(b4, potato, 300, "22.00", "18.00", "28.00", "Grade B");
+        addCommodity(b4, tomato, 200, "26.00", "22.00", "34.00", "Grade A");
+        addCommodity(b4, onion, 150, "31.00", "26.00", "40.00", "Grade B");
+        addCommodity(b4, potato, 120, "22.00", "18.00", "28.00", "Grade B");
         buyersToSave.add(b4);
 
         Buyer b5 = new Buyer(
@@ -114,8 +114,8 @@ public class BuyerDataSeeder {
                 new BigDecimal("13.0645"), new BigDecimal("77.7820"),
                 "VERIFIED", "Popular trucker & traveler highway dhaba, spot cash settlement"
         );
-        addCommodity(b5, tomato, 350, "25.50", "22.00", "32.00", "Grade B");
-        addCommodity(b5, chilli, 150, "54.00", "45.00", "68.00", "Grade B");
+        addCommodity(b5, tomato, 180, "25.50", "22.00", "32.00", "Grade B");
+        addCommodity(b5, chilli, 50, "54.00", "45.00", "68.00", "Grade B");
         buyersToSave.add(b5);
 
         Buyer b6 = new Buyer(
@@ -123,11 +123,11 @@ public class BuyerDataSeeder {
                 "+91 94490 67123", "orders@saigrandcaterers.com", "Kadirappa Industrial Area, Hoskote",
                 "Bengaluru Rural", "Karnataka", "NH-75", "Near Hoskote Industrial Gate 3",
                 new BigDecimal("13.0580"), new BigDecimal("77.7710"),
-                "VERIFIED", "Direct wedding & convention bulk kitchen, buys up to 2,000 kg"
+                "VERIFIED", "Direct wedding & convention bulk kitchen, buys 300-500 kg lots"
         );
-        addCommodity(b6, tomato, 1500, "26.50", "22.00", "35.00", "Grade A");
-        addCommodity(b6, potato, 1200, "22.50", "18.00", "28.00", "Grade B");
-        addCommodity(b6, brinjal, 600, "25.00", "20.00", "32.00", "Grade B");
+        addCommodity(b6, tomato, 450, "26.50", "22.00", "35.00", "Grade A");
+        addCommodity(b6, potato, 350, "22.50", "18.00", "28.00", "Grade B");
+        addCommodity(b6, brinjal, 200, "25.00", "20.00", "32.00", "Grade B");
         buyersToSave.add(b6);
 
         Buyer b7 = new Buyer(
@@ -137,7 +137,7 @@ public class BuyerDataSeeder {
                 new BigDecimal("13.0610"), new BigDecimal("77.7650"),
                 "UNVERIFIED", "Roadside transit collection counter for small vehicles"
         );
-        addCommodity(b7, tomato, 1000, "24.00", "22.00", "29.00", "Grade B");
+        addCommodity(b7, tomato, 300, "24.00", "22.00", "29.00", "Grade B");
         buyersToSave.add(b7);
 
         // 3. Bengaluru Urban (Destination)
@@ -148,9 +148,9 @@ public class BuyerDataSeeder {
                 new BigDecimal("12.9892"), new BigDecimal("77.7280"),
                 "VERIFIED", "Apartment RWA farm-to-table collective (Zero middleman, weekly direct buy)"
         );
-        addCommodity(b8, tomato, 1200, "27.50", "22.00", "36.00", "Grade A");
-        addCommodity(b8, potato, 1000, "23.00", "18.00", "30.00", "Grade A");
-        addCommodity(b8, onion, 1000, "32.00", "26.00", "42.00", "Grade A");
+        addCommodity(b8, tomato, 350, "27.50", "22.00", "36.00", "Grade A");
+        addCommodity(b8, potato, 250, "23.00", "18.00", "30.00", "Grade A");
+        addCommodity(b8, onion, 300, "32.00", "26.00", "42.00", "Grade A");
         buyersToSave.add(b8);
 
         Buyer b9 = new Buyer(

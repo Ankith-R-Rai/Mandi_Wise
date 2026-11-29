@@ -23,7 +23,6 @@ import java.math.BigDecimal;
 import java.util.*;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyList;
 import static org.mockito.Mockito.when;
 
@@ -78,7 +77,7 @@ class BuyerServiceTest {
         bc1.setBuyer(originBuyer);
         bc1.setCommodity(tomato);
         bc1.setQuotedPricePerKg(new BigDecimal("26.50"));
-        bc1.setBuyingCapacityKg(2000);
+        bc1.setBuyingCapacityKg(250);
         originBuyer.setBuyerCommodities(List.of(bc1));
 
         Buyer enRouteBuyer = new Buyer();
@@ -93,7 +92,7 @@ class BuyerServiceTest {
         bc2.setBuyer(enRouteBuyer);
         bc2.setCommodity(tomato);
         bc2.setQuotedPricePerKg(new BigDecimal("27.50"));
-        bc2.setBuyingCapacityKg(3000);
+        bc2.setBuyingCapacityKg(200);
         enRouteBuyer.setBuyerCommodities(List.of(bc2));
 
         Buyer destBuyer = new Buyer();
@@ -108,7 +107,7 @@ class BuyerServiceTest {
         bc3.setBuyer(destBuyer);
         bc3.setCommodity(tomato);
         bc3.setQuotedPricePerKg(new BigDecimal("28.00"));
-        bc3.setBuyingCapacityKg(1500);
+        bc3.setBuyingCapacityKg(350);
         destBuyer.setBuyerCommodities(List.of(bc3));
 
         when(buyerRepository.findByDistrictsWithCommodities(anyList()))
@@ -132,13 +131,13 @@ class BuyerServiceTest {
     }
 
     @Test
-    @DisplayName("calculateDealAudit calculates net farmer advantage and fuel savings correctly")
+    @DisplayName("calculateDealAudit calculates split-lot partial sale and mandi remainder earnings accurately")
     void testDealAuditCalculation() {
         UUID buyerId = UUID.randomUUID();
         Buyer buyer = new Buyer();
         buyer.setId(buyerId);
         buyer.setName("Hoskote Dhaba & Highway Kitchen");
-        buyer.setBuyerType("COMMERCIAL_KITCHEN");
+        buyer.setBuyerType("RESTAURANT_DHABA");
         buyer.setDistrict("Bengaluru Rural");
         buyer.setHighwayCorridor("NH-75");
         buyer.setVerificationStatus("VERIFIED");
@@ -151,7 +150,7 @@ class BuyerServiceTest {
         bc.setBuyer(buyer);
         bc.setCommodity(tomato);
         bc.setQuotedPricePerKg(new BigDecimal("27.50"));
-        bc.setBuyingCapacityKg(2500);
+        bc.setBuyingCapacityKg(200); // 200 kg realistic dhaba capacity
         buyer.setBuyerCommodities(List.of(bc));
 
         when(buyerRepository.findById(buyerId)).thenReturn(Optional.of(buyer));
@@ -159,28 +158,37 @@ class BuyerServiceTest {
         DealAuditRequestDto req = new DealAuditRequestDto();
         req.setBuyerId(buyerId);
         req.setCommodityName("Tomato");
-        req.setQuantityKg(1000.0);
+        req.setQuantityKg(1000.0); // 1,000 kg total lot
+        req.setBuyerVolumeKg(200.0); // 200 kg sold to dhaba, 800 kg to mandi
         req.setOriginDistrict("Kolar");
         req.setDestinationDistrict("Bengaluru Urban");
-        req.setNegotiatedPricePerKg(null); // use quoted 27.50
+        req.setNegotiatedPricePerKg(new BigDecimal("27.50"));
         req.setTransportRatePerKm(4.5);
 
         DealAuditResponseDto audit = buyerService.calculateDealAudit(req);
 
         assertThat(audit.getBuyerName()).isEqualTo("Hoskote Dhaba & Highway Kitchen");
-        assertThat(audit.getQuantityKg()).isEqualTo(1000.0);
-        // Mandi benchmark: 22.00/kg -> 22,000 gross
+        assertThat(audit.getTotalLotKg()).isEqualTo(1000.0);
+        assertThat(audit.getBuyerVolumeKg()).isEqualTo(200.0);
+        assertThat(audit.getMandiVolumeKg()).isEqualTo(800.0);
+
+        // Baseline: 1000 kg @ 22 = 22,000 gross
         assertThat(audit.getMandiGrossRevenue()).isEqualByComparingTo(new BigDecimal("22000.00"));
-        // Direct quoted: 27.50/kg -> 27,500 gross
-        assertThat(audit.getDirectGrossRevenue()).isEqualByComparingTo(new BigDecimal("27500.00"));
-        // Direct commission is ₹0
-        assertThat(audit.getDirectCommission()).isEqualByComparingTo(BigDecimal.ZERO);
-        // Mandi cess 3.5% = 770
+
+        // Hybrid: 200 kg @ 27.50 (= 5,500) + 800 kg @ 22 (= 17,600) = 23,100 gross (+1,100 revenue boost)
+        assertThat(audit.getBuyerPortionGrossRevenue()).isEqualByComparingTo(new BigDecimal("5500.00"));
+        assertThat(audit.getMandiPortionGrossRevenue()).isEqualByComparingTo(new BigDecimal("17600.00"));
+        assertThat(audit.getHybridTotalGrossRevenue()).isEqualByComparingTo(new BigDecimal("23100.00"));
+        assertThat(audit.getGrossRevenueBoost()).isEqualByComparingTo(new BigDecimal("1100.00"));
+
+        // Cess: Baseline cess = 3.5% of 22,000 = 770. Hybrid cess = 3.5% of 17,600 = 616. Cess saved = 154
         assertThat(audit.getMandiApmcCessAndCommission()).isEqualByComparingTo(new BigDecimal("770.00"));
-        // Direct deal gives substantial advantage
+        assertThat(audit.getHybridMandiCess()).isEqualByComparingTo(new BigDecimal("616.00"));
+        assertThat(audit.getCommissionSavings()).isEqualByComparingTo(new BigDecimal("154.00"));
+
+        // Net Advantage: 1,100 + 154 = +1,254.00
+        assertThat(audit.getNetFarmerAdvantage()).isEqualByComparingTo(new BigDecimal("1254.00"));
         assertThat(audit.isDirectDealBetter()).isTrue();
-        assertThat(audit.getNetFarmerAdvantage()).isGreaterThan(new BigDecimal("5000.00"));
-        assertThat(audit.getFuelSavingsDistanceKm()).isGreaterThan(0.0);
-        assertThat(audit.getAuditSummary()).contains("Direct sale to Hoskote Dhaba & Highway Kitchen yields an extra");
+        assertThat(audit.getAuditSummary()).contains("By selling a partial volume of 200 kg to Hoskote Dhaba & Highway Kitchen");
     }
 }

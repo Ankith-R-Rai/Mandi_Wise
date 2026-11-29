@@ -8,10 +8,11 @@ public class DealAuditRequestDto {
     private UUID buyerId;
     private String commodityName;
     private double quantityKg = 1000.0;
+    private Double buyerVolumeKg; // Partial volume sold to buyer (e.g. 150-250 kg)
     private String originDistrict;
     private String destinationDistrict;
     private BigDecimal negotiatedPricePerKg; // User slider value (null = buyer quoted price)
-    private Double transportRatePerKm = 4.5; // Configurable fuel/freight rate
+    private Double transportRatePerKm = 4.5; // Freight rate per km per ton
 
     public DealAuditRequestDto() {}
 
@@ -37,6 +38,14 @@ public class DealAuditRequestDto {
 
     public void setQuantityKg(double quantityKg) {
         this.quantityKg = quantityKg;
+    }
+
+    public Double getBuyerVolumeKg() {
+        return buyerVolumeKg;
+    }
+
+    public void setBuyerVolumeKg(Double buyerVolumeKg) {
+        this.buyerVolumeKg = buyerVolumeKg;
     }
 
     public String getOriginDistrict() {

@@ -21,7 +21,7 @@ const FALLBACK_ROUTE_RESPONSE: RouteBuyerResponse = {
   totalRouteDistanceKm: 70.0,
   corridorWaypoints: ['kolar', 'bengaluru rural', 'bengaluru urban'],
   mandiModalPricePerKg: 22.0,
-  estimatedMandiNetEarnings: 20885.0,
+  estimatedMandiNetEarnings: 20915.0,
   totalBuyersFound: 4,
   originBuyers: [
     {
@@ -44,7 +44,7 @@ const FALLBACK_ROUTE_RESPONSE: RouteBuyerResponse = {
         {
           commodityName: 'Tomato',
           normalizedName: 'tomato',
-          buyingCapacityKg: 5000,
+          buyingCapacityKg: 800,
           quotedPricePerKg: 26.5,
           mandiPriceBenchmarkPerKg: 22.0,
           retailMarketPricePerKg: 35.0,
@@ -75,7 +75,7 @@ const FALLBACK_ROUTE_RESPONSE: RouteBuyerResponse = {
         {
           commodityName: 'Tomato',
           normalizedName: 'tomato',
-          buyingCapacityKg: 2000,
+          buyingCapacityKg: 200,
           quotedPricePerKg: 27.5,
           mandiPriceBenchmarkPerKg: 22.0,
           retailMarketPricePerKg: 36.0,
@@ -85,7 +85,7 @@ const FALLBACK_ROUTE_RESPONSE: RouteBuyerResponse = {
         {
           commodityName: 'Onion',
           normalizedName: 'onion',
-          buyingCapacityKg: 1500,
+          buyingCapacityKg: 150,
           quotedPricePerKg: 30.0,
           mandiPriceBenchmarkPerKg: 26.0,
           retailMarketPricePerKg: 40.0,
@@ -114,7 +114,7 @@ const FALLBACK_ROUTE_RESPONSE: RouteBuyerResponse = {
         {
           commodityName: 'Tomato',
           normalizedName: 'tomato',
-          buyingCapacityKg: 3000,
+          buyingCapacityKg: 250,
           quotedPricePerKg: 28.0,
           mandiPriceBenchmarkPerKg: 22.0,
           retailMarketPricePerKg: 38.0,
@@ -145,7 +145,7 @@ const FALLBACK_ROUTE_RESPONSE: RouteBuyerResponse = {
         {
           commodityName: 'Tomato',
           normalizedName: 'tomato',
-          buyingCapacityKg: 2500,
+          buyingCapacityKg: 350,
           quotedPricePerKg: 29.0,
           mandiPriceBenchmarkPerKg: 22.0,
           retailMarketPricePerKg: 40.0,
@@ -259,7 +259,7 @@ export const buyerService = {
   },
 
   /**
-   * Calculates financial deal audit comparing Mandi Auction vs Direct Deal.
+   * Calculates financial split-lot deal audit comparing Mandi Auction vs Hybrid En-Route Strategy.
    */
   async calculateDealAudit(request: DealAuditRequest): Promise<DealAuditResponse> {
     try {
@@ -303,58 +303,75 @@ export const buyerService = {
   },
 
   /**
-   * Client-side fallback computation if backend is unreachable.
+   * Client-side fallback computation for split-lot trade.
    */
   clientSideAuditFallback(request: DealAuditRequest): DealAuditResponse {
-    const qty = request.quantityKg || 1000;
+    const totalLot = request.quantityKg || 1000;
+    const buyerCapacity = 200;
+    const buyerVol = request.buyerVolumeKg ? Math.min(request.buyerVolumeKg, totalLot) : Math.min(totalLot, buyerCapacity);
+    const mandiVol = Math.max(0, totalLot - buyerVol);
+
     const ratePerKm = request.transportRatePerKm || 4.5;
     const mandiPrice = 22.0;
     const directPrice = request.negotiatedPricePerKg || 27.5;
 
     const distToMandi = 70.0;
     const distToBuyer = 35.0;
-    const fuelSavingsDist = distToMandi - distToBuyer;
 
-    const mandiGross = mandiPrice * qty;
-    const mandiTransport = distToMandi * ratePerKm * (qty / 1000.0);
+    // Baseline: 100% Mandi
+    const mandiGross = mandiPrice * totalLot;
+    const mandiTransport = distToMandi * ratePerKm * (totalLot / 1000.0);
     const mandiCess = mandiGross * 0.035;
     const mandiNet = mandiGross - mandiTransport - mandiCess;
 
-    const directGross = directPrice * qty;
-    const directTransport = distToBuyer * ratePerKm * (qty / 1000.0);
-    const directCommission = 0;
-    const directNet = directGross - directTransport;
+    // Hybrid: Buyer + Mandi Remainder
+    const buyerPortionGross = directPrice * buyerVol;
+    const mandiPortionGross = mandiPrice * mandiVol;
+    const hybridTotalGross = buyerPortionGross + mandiPortionGross;
+    const hybridTransport = (mandiVol > 0) ? mandiTransport : (distToBuyer * ratePerKm * (totalLot / 1000.0));
+    const hybridMandiCess = mandiPortionGross * 0.035;
+    const hybridNet = hybridTotalGross - hybridTransport - hybridMandiCess;
 
-    const netAdvantage = directNet - mandiNet;
-    const grossDiff = directGross - mandiGross;
-    const transportSavings = mandiTransport - directTransport;
-    const commissionSavings = mandiCess;
+    const netAdvantage = hybridNet - mandiNet;
+    const grossBoost = hybridTotalGross - mandiGross;
+    const cessSavings = mandiCess - hybridMandiCess;
 
     return {
       buyerName: 'Hoskote Grand Highway Dhaba & Catering',
       buyerType: 'HIGHWAY_DHABA',
       verificationStatus: 'VERIFIED',
       commodityName: request.commodityName || 'Tomato',
-      quantityKg: qty,
+      totalLotKg: totalLot,
+      buyerVolumeKg: buyerVol,
+      mandiVolumeKg: mandiVol,
+      buyerCapacityKg: buyerCapacity,
       distanceToMandiKm: distToMandi,
       distanceToBuyerKm: distToBuyer,
-      fuelSavingsDistanceKm: fuelSavingsDist,
       mandiModalPricePerKg: mandiPrice,
       mandiGrossRevenue: mandiGross,
       mandiTransportCost: mandiTransport,
       mandiApmcCessAndCommission: mandiCess,
       mandiNetEarnings: mandiNet,
       directAgreedPricePerKg: directPrice,
-      directGrossRevenue: directGross,
-      directTransportCost: directTransport,
-      directCommission: directCommission,
-      directNetEarnings: directNet,
+      buyerPortionGrossRevenue: buyerPortionGross,
+      mandiPortionGrossRevenue: mandiPortionGross,
+      hybridTotalGrossRevenue: hybridTotalGross,
+      hybridTransportCost: hybridTransport,
+      hybridMandiCess: hybridMandiCess,
+      hybridNetEarnings: hybridNet,
       netFarmerAdvantage: netAdvantage,
       isDirectDealBetter: netAdvantage > 0,
-      grossRevenueDifference: grossDiff,
-      transportCostSavings: transportSavings,
-      commissionSavings: commissionSavings,
-      auditSummary: `Direct en-route sale yields an extra ₹${netAdvantage.toFixed(2)} (+${((netAdvantage / mandiNet) * 100).toFixed(1)}%) in farmer net earnings over APMC Mandi, driven by +₹${(directPrice - mandiPrice).toFixed(2)}/kg price premium, ₹${transportSavings.toFixed(2)} fuel savings (${fuelSavingsDist} km shorter transit), and ₹${commissionSavings.toFixed(2)} saved in mandi cess/commissions.`,
+      grossRevenueBoost: grossBoost,
+      commissionSavings: cessSavings,
+      auditSummary: `By selling a partial volume of ${Math.round(buyerVol)} kg to Hoskote Grand Highway Dhaba @ ₹${directPrice.toFixed(2)}/kg and delivering the remaining ${Math.round(mandiVol)} kg to APMC Mandi @ ₹${mandiPrice.toFixed(2)}/kg, your total take-home net profit increases by +₹${netAdvantage.toFixed(2)} (+${((netAdvantage / mandiNet) * 100).toFixed(1)}%) with ₹${cessSavings.toFixed(2)} saved in legally exempt APMC cess.`,
+      quantityKg: totalLot,
+      directGrossRevenue: hybridTotalGross,
+      directTransportCost: hybridTransport,
+      directCommission: hybridMandiCess,
+      directNetEarnings: hybridNet,
+      grossRevenueDifference: grossBoost,
+      transportCostSavings: 0,
+      fuelSavingsDistanceKm: distToMandi - distToBuyer,
     };
   },
 };

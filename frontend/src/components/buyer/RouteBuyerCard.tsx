@@ -25,7 +25,6 @@ export const RouteBuyerCard: React.FC<RouteBuyerCardProps> = ({
   mandiBenchmarkPrice = 22.0,
   onOpenAudit,
 }) => {
-  // Find matching commodity or first
   const comm: BuyerCommodity | undefined =
     buyer.commodities.find(
       (c) =>
@@ -37,11 +36,12 @@ export const RouteBuyerCard: React.FC<RouteBuyerCardProps> = ({
   const benchmark = comm?.mandiPriceBenchmarkPerKg || mandiBenchmarkPrice;
   const premium = quotedPrice - benchmark;
   const premiumPercent = benchmark > 0 ? (premium / benchmark) * 100 : 0;
+  const capacityKg = comm?.buyingCapacityKg || 200;
 
-  // Format buyer type label
   const getBuyerTypeLabel = (type: string) => {
     switch (type) {
       case 'HIGHWAY_DHABA':
+      case 'RESTAURANT_DHABA':
         return 'Highway Dhaba & Eatery';
       case 'COMMERCIAL_KITCHEN':
         return 'Cloud Kitchen / Restaurant';
@@ -50,9 +50,9 @@ export const RouteBuyerCard: React.FC<RouteBuyerCardProps> = ({
       case 'COMMUNITY_COLLECTIVE':
         return 'Apartment Community Collective';
       case 'AGRO_PROCESSOR':
-        return 'Direct Agro-Processing Unit';
+        return 'Agro-Processing Unit';
       case 'RESTAURANT_CHAIN':
-        return 'Multi-Outlet Restaurant Chain';
+        return 'Restaurant Chain';
       default:
         return 'Commercial Bulk Buyer';
     }
@@ -61,26 +61,26 @@ export const RouteBuyerCard: React.FC<RouteBuyerCardProps> = ({
   const stageBadgeStyle = () => {
     switch (buyer.stage) {
       case 'ORIGIN':
-        return 'bg-emerald-50 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800';
+        return 'bg-emerald-50 text-emerald-800 border-emerald-200';
       case 'EN_ROUTE':
-        return 'bg-amber-50 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300 border-amber-200 dark:border-amber-800';
+        return 'bg-amber-50 text-amber-800 border-amber-200';
       case 'DESTINATION':
-        return 'bg-indigo-50 dark:bg-indigo-950/60 text-indigo-800 dark:text-indigo-300 border-indigo-200 dark:border-indigo-800';
+        return 'bg-blue-50 text-blue-800 border-blue-200';
       default:
-        return 'bg-stone-100 dark:bg-stone-800 text-stone-700 dark:text-stone-300 border-stone-200 dark:border-stone-700';
+        return 'bg-stone-50 text-stone-700 border-stone-200';
     }
   };
 
   const getStageTitle = () => {
     switch (buyer.stage) {
       case 'ORIGIN':
-        return 'Origin Collection Point';
+        return 'Origin Hub';
       case 'EN_ROUTE':
-        return 'En-Route Highway Stop';
+        return 'En-Route Stop';
       case 'DESTINATION':
         return 'Destination Hub';
       default:
-        return 'Commercial Depot';
+        return 'Commercial Point';
     }
   };
 
@@ -88,13 +88,13 @@ export const RouteBuyerCard: React.FC<RouteBuyerCardProps> = ({
     const rawPhone = buyer.phoneNumber.replace(/[^0-9]/g, '');
     const phone = rawPhone.startsWith('91') ? rawPhone : `91${rawPhone}`;
     const text = encodeURIComponent(
-      `Hello ${buyer.name}, I found your listing on MandiWise for ${selectedCommodityName}. I have fresh produce available and would like to confirm your quoted price of ₹${quotedPrice}/kg. Please let me know your delivery slot.`
+      `Hello ${buyer.name}, I found your listing on MandiWise for ${selectedCommodityName}. I have a lot in transit and can drop off ${capacityKg} kg at ₹${quotedPrice}/kg. Please confirm your receiving slot.`
     );
     window.open(`https://wa.me/${phone}?text=${text}`, '_blank');
   };
 
   return (
-    <div className="bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 hover:border-emerald-400 dark:hover:border-emerald-600 rounded-2xl p-5 shadow-sm hover:shadow-md transition-all flex flex-col justify-between">
+    <div className="bg-white border border-emerald-900/10 hover:border-forest/40 rounded-2xl p-5 shadow-sm hover:shadow-md transition-all flex flex-col justify-between">
       <div>
         {/* Top Badges */}
         <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
@@ -107,17 +107,17 @@ export const RouteBuyerCard: React.FC<RouteBuyerCardProps> = ({
             >
               {getStageTitle()}
             </span>
-            <span className="text-[11px] font-medium text-stone-500 dark:text-stone-400 bg-stone-100 dark:bg-stone-800 px-2 py-0.5 rounded-md">
+            <span className="text-[11px] font-medium text-surface-muted bg-[#F8FAF7] border border-emerald-900/10 px-2 py-0.5 rounded-md">
               {getBuyerTypeLabel(buyer.buyerType)}
             </span>
           </div>
 
           {buyer.verificationStatus === 'VERIFIED' && (
             <div
-              className="flex items-center gap-1 text-[11px] font-bold text-emerald-700 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200/60 dark:border-emerald-800/60 px-2 py-0.5 rounded-full"
+              className="flex items-center gap-1 text-[11px] font-bold text-forest bg-forest-lightSage/60 border border-forest-sage px-2 py-0.5 rounded-full"
               title={buyer.verificationBadgeReason || 'Verified APMC / FSSAI Trade Registered'}
             >
-              <ShieldCheck className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
+              <ShieldCheck className="w-3.5 h-3.5 text-forest" />
               <span>Verified Buyer</span>
             </div>
           )}
@@ -125,86 +125,82 @@ export const RouteBuyerCard: React.FC<RouteBuyerCardProps> = ({
 
         {/* Buyer Title & Waypoint */}
         <div className="mb-4">
-          <h3 className="text-lg font-bold text-stone-900 dark:text-stone-100 group-hover:text-emerald-600 transition-colors">
+          <h3 className="text-base font-bold text-surface-darkCharcoal group-hover:text-forest transition-colors">
             {buyer.name}
           </h3>
-          <div className="flex items-start gap-1.5 text-xs text-stone-600 dark:text-stone-400 mt-1">
-            <MapPin className="w-3.5 h-3.5 text-stone-400 mt-0.5 shrink-0" />
+          <div className="flex items-start gap-1.5 text-xs text-surface-muted mt-1">
+            <MapPin className="w-3.5 h-3.5 text-forest mt-0.5 shrink-0" />
             <span>
               {buyer.waypointLandmark ? (
-                <strong className="text-stone-800 dark:text-stone-200">
+                <strong className="text-surface-darkCharcoal font-semibold">
                   {buyer.waypointLandmark} —{' '}
                 </strong>
               ) : null}
-              {buyer.district}, {buyer.highwayCorridor ? `${buyer.highwayCorridor} Corridor` : ''} (
-              {buyer.distanceFromOriginKm ? `${buyer.distanceFromOriginKm} km from origin` : 'En-route'}
-              )
+              {buyer.district} ({buyer.distanceFromOriginKm ? `${buyer.distanceFromOriginKm} km from farm` : 'En-route'})
             </span>
           </div>
           {buyer.operatingHours && (
-            <div className="flex items-center gap-1.5 text-[11px] text-stone-500 dark:text-stone-400 mt-1">
-              <Clock className="w-3 h-3 text-stone-400" />
-              <span>Receiving Hours: {buyer.operatingHours}</span>
+            <div className="flex items-center gap-1.5 text-[11px] text-surface-muted mt-1">
+              <Clock className="w-3 h-3 text-surface-muted" />
+              <span>Hours: {buyer.operatingHours}</span>
             </div>
           )}
         </div>
 
         {/* Quoted Price Highlight Box */}
-        <div className="bg-gradient-to-r from-emerald-50 via-emerald-50/50 to-stone-50 dark:from-emerald-950/40 dark:via-emerald-950/20 dark:to-stone-800/40 border border-emerald-200/60 dark:border-emerald-800/50 rounded-xl p-3.5 mb-4">
+        <div className="bg-[#F8FAF7] border border-emerald-900/10 rounded-xl p-3.5 mb-4">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
               <CommodityIcon commodity={selectedCommodityName} size={20} />
               <div>
-                <span className="text-[11px] font-semibold text-stone-500 dark:text-stone-400 uppercase tracking-wider block">
+                <span className="text-[11px] font-semibold text-surface-muted uppercase tracking-wider block">
                   Offered Direct Rate
                 </span>
                 <div className="flex items-baseline gap-1.5">
-                  <span className="text-2xl font-black text-emerald-700 dark:text-emerald-300">
+                  <span className="text-2xl font-black text-forest font-mono">
                     ₹{quotedPrice.toFixed(2)}
                   </span>
-                  <span className="text-xs text-stone-500 dark:text-stone-400">/ kg</span>
+                  <span className="text-xs text-surface-muted">/ kg</span>
                 </div>
               </div>
             </div>
 
             {/* Price Premium Pill */}
             <div className="text-right">
-              <span className="inline-flex items-center gap-1 bg-emerald-600 text-white font-bold text-xs px-2.5 py-1 rounded-full shadow-sm">
+              <span className="inline-flex items-center gap-1 bg-forest text-white font-bold text-xs px-2.5 py-1 rounded-full shadow-xs">
                 <ArrowUpRight className="w-3.5 h-3.5" />
                 +₹{premium.toFixed(2)}/kg
               </span>
-              <div className="text-[10px] text-emerald-800 dark:text-emerald-400 font-semibold mt-0.5">
+              <div className="text-[10px] text-forest font-semibold mt-0.5">
                 +{premiumPercent.toFixed(1)}% vs Mandi (₹{benchmark}/kg)
               </div>
             </div>
           </div>
 
-          {/* Win-win wholesale reference */}
-          {comm?.retailMarketPricePerKg && (
-            <div className="mt-2.5 pt-2 border-t border-emerald-200/40 dark:border-emerald-800/40 flex items-center justify-between text-[11px] text-stone-600 dark:text-stone-400">
-              <span>City Retail/Wholesale: ₹{comm.retailMarketPricePerKg}/kg</span>
-              <span className="text-emerald-700 dark:text-emerald-400 font-medium">
-                Win-Win: Buyer saves ₹{(comm.retailMarketPricePerKg - quotedPrice).toFixed(2)}/kg
-              </span>
-            </div>
-          )}
+          {/* Realistic Partial Allocation Note */}
+          <div className="mt-2.5 pt-2 border-t border-emerald-900/10 flex items-center justify-between text-[11px] text-surface-charcoal">
+            <span>Daily Intake Capacity:</span>
+            <span className="font-bold text-forest">
+              {capacityKg} kg partial lot
+            </span>
+          </div>
         </div>
 
         {/* Requirements & Capacity Chips */}
         <div className="grid grid-cols-2 gap-2 text-xs mb-4">
-          <div className="bg-stone-50 dark:bg-stone-800/60 p-2 rounded-lg border border-stone-200/70 dark:border-stone-700/60">
-            <span className="text-[10px] font-semibold text-stone-500 dark:text-stone-400 block uppercase">
-              Buying Capacity
+          <div className="bg-[#F8FAF7] p-2 rounded-xl border border-emerald-900/10">
+            <span className="text-[10px] font-semibold text-surface-muted block uppercase">
+              Drop-off Lot
             </span>
-            <span className="font-bold text-stone-800 dark:text-stone-200">
-              {comm?.buyingCapacityKg ? `${comm.buyingCapacityKg.toLocaleString()} kg` : '1,000+ kg'}
+            <span className="font-bold text-surface-darkCharcoal">
+              {capacityKg} kg
             </span>
           </div>
-          <div className="bg-stone-50 dark:bg-stone-800/60 p-2 rounded-lg border border-stone-200/70 dark:border-stone-700/60">
-            <span className="text-[10px] font-semibold text-stone-500 dark:text-stone-400 block uppercase">
-              Min Quality Standard
+          <div className="bg-[#F8FAF7] p-2 rounded-xl border border-emerald-900/10">
+            <span className="text-[10px] font-semibold text-surface-muted block uppercase">
+              Accepts Quality
             </span>
-            <span className="font-bold text-emerald-700 dark:text-emerald-400">
+            <span className="font-bold text-forest">
               {comm?.minGradeAccepted || 'Grade B'} or Higher
             </span>
           </div>
@@ -212,29 +208,29 @@ export const RouteBuyerCard: React.FC<RouteBuyerCardProps> = ({
       </div>
 
       {/* Action Footer */}
-      <div className="space-y-2 pt-2 border-t border-stone-100 dark:border-stone-800">
+      <div className="space-y-2 pt-2 border-t border-emerald-900/10">
         <button
           onClick={() => onOpenAudit(buyer)}
-          className="w-full flex items-center justify-center gap-2 bg-emerald-600 hover:bg-emerald-700 active:bg-emerald-800 text-white font-bold py-2.5 px-4 rounded-xl shadow-sm transition-colors text-sm"
+          className="w-full flex items-center justify-center gap-2 bg-forest hover:bg-forest-deep active:scale-[0.99] text-white font-bold py-2.5 px-4 rounded-xl shadow-xs transition-all text-xs cursor-pointer"
         >
-          <Calculator className="w-4 h-4" />
-          <span>Audit Deal & Compare Profit</span>
+          <Calculator className="w-4 h-4 text-emerald-200" />
+          <span>Audit Split-Lot Deal & Compare</span>
         </button>
 
         <div className="grid grid-cols-2 gap-2">
           <button
             onClick={handleWhatsAppClick}
-            className="flex items-center justify-center gap-1.5 bg-emerald-50 hover:bg-emerald-100 dark:bg-emerald-950/60 dark:hover:bg-emerald-900/60 text-emerald-800 dark:text-emerald-300 font-semibold py-2 px-3 rounded-xl border border-emerald-200 dark:border-emerald-800 text-xs transition-colors"
+            className="flex items-center justify-center gap-1.5 bg-forest-lightSage hover:bg-forest-lightSage/70 text-forest font-bold py-2 px-3 rounded-xl border border-forest-sage text-xs transition-colors cursor-pointer"
           >
-            <MessageCircle className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
+            <MessageCircle className="w-3.5 h-3.5 text-forest" />
             <span>WhatsApp</span>
           </button>
 
           <a
             href={`tel:${buyer.phoneNumber}`}
-            className="flex items-center justify-center gap-1.5 bg-stone-100 hover:bg-stone-200 dark:bg-stone-800 dark:hover:bg-stone-700 text-stone-800 dark:text-stone-200 font-semibold py-2 px-3 rounded-xl border border-stone-200 dark:border-stone-700 text-xs transition-colors"
+            className="flex items-center justify-center gap-1.5 bg-white hover:bg-stone-50 text-surface-darkCharcoal font-semibold py-2 px-3 rounded-xl border border-emerald-900/10 text-xs transition-colors cursor-pointer"
           >
-            <Phone className="w-3.5 h-3.5 text-stone-600 dark:text-stone-400" />
+            <Phone className="w-3.5 h-3.5 text-surface-muted" />
             <span>Call Buyer</span>
           </a>
         </div>
