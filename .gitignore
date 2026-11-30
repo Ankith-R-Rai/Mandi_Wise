@@ -10,3 +10,13 @@ models/artifacts/*
 !models/artifacts/.gitkeep
 
 data/raw/VegNet/
+
+# Required trained model artifacts
+!models/artifacts/mobilenetv2_quality_classifier.pt
+!models/artifacts/mobilenetv2_quality_classifier.pt.eval.json
+!models/artifacts/mobilenetv2_veg_classifier.pt
+!models/artifacts/mobilenetv2_veg_classifier.pt.eval.json
+!models/artifacts/price_baseline_model.joblib
+
+# Local backup files
+*.backup

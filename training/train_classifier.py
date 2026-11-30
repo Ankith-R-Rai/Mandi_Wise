@@ -15,7 +15,7 @@ from sklearn.metrics import accuracy_score, precision_recall_fscore_support, con
 from backend.config import settings
 
 
-def train_mobilenetv2(data_dir: str, output_filename: str, epochs: int = 10, batch_size: int = 32, lr: float = 3e-4):
+def train_mobilenetv2(data_dir: str, output_filename: str, epochs: int = 10, batch_size: int = 8, lr: float = 3e-4):
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
     train_tf = transforms.Compose([
         transforms.Resize((224, 224)),
@@ -34,9 +34,9 @@ def train_mobilenetv2(data_dir: str, output_filename: str, epochs: int = 10, bat
     val_ds = datasets.ImageFolder(os.path.join(data_dir, "val"), transform=eval_tf)
     test_ds = datasets.ImageFolder(os.path.join(data_dir, "test"), transform=eval_tf)
 
-    train_loader = DataLoader(train_ds, batch_size=batch_size, shuffle=True, num_workers=2)
-    val_loader = DataLoader(val_ds, batch_size=batch_size, shuffle=False, num_workers=2)
-    test_loader = DataLoader(test_ds, batch_size=batch_size, shuffle=False, num_workers=2)
+    train_loader = DataLoader(train_ds, batch_size=batch_size, shuffle=True, num_workers=0)
+    val_loader = DataLoader(val_ds, batch_size=batch_size, shuffle=False, num_workers=0)
+    test_loader = DataLoader(test_ds, batch_size=batch_size, shuffle=False, num_workers=0)
 
     model = models.mobilenet_v2(weights=models.MobileNet_V2_Weights.IMAGENET1K_V1)
     model.classifier[1] = nn.Linear(model.last_channel, len(train_ds.classes))

@@ -52,8 +52,10 @@ def test_agmarknet_csv_ingest_and_price_training_and_comparison():
     csv_bytes = "\n".join(csv_lines).encode("utf-8")
 
     up = client.post("/api/market-data/upload-csv", files={"file": ("agmarknet_ka.csv", csv_bytes, "text/csv")})
+    print("UPLOAD DETAILS:", up.json())
     assert up.status_code == 200
-    assert up.json()["rows_inserted"] >= 60
+    assert up.json()["rows_matched_supported_vegetables"] >= 60
+    assert up.json()["rows_skipped"] == 0
 
     tr = client.post("/api/models/train-price?exclude_demo=true")
     assert tr.status_code == 200

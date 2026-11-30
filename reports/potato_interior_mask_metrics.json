@@ -1,0 +1,10 @@
+{
+  "foreground_pixels": 52215,
+  "interior_pixels": 44916,
+  "interior_coverage_of_foreground": 0.8602,
+  "dark_spot_pixels": 2465,
+  "discoloration_pixels": 3885,
+  "surface_defect_ratio": 0.0472,
+  "decay_indicator_score": 0.0744,
+  "dark_spot_components": 27
+}

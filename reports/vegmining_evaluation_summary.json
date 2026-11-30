@@ -1,0 +1,70 @@
+{
+  "dataset": "VegMining test set",
+  "images_found": 204,
+  "images_with_evaluated_objects": 96,
+  "evaluated_objects": 187,
+  "supported_vegetables": [
+    "Tomato",
+    "Potato",
+    "Onion",
+    "Brinjal",
+    "Green Chilli"
+  ],
+  "vegetable_classification": {
+    "accuracy": 0.9519,
+    "macro_f1": 0.7692,
+    "per_class": {
+      "Tomato": {
+        "precision": 1.0,
+        "recall": 0.84,
+        "f1": 0.913,
+        "support": 25
+      },
+      "Potato": {
+        "precision": 0.96,
+        "recall": 0.96,
+        "f1": 0.96,
+        "support": 50
+      },
+      "Onion": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "support": 55
+      },
+      "Brinjal": {
+        "precision": 1.0,
+        "recall": 0.9474,
+        "f1": 0.973,
+        "support": 57
+      },
+      "Green Chilli": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "support": 0
+      }
+    }
+  },
+  "freshness_binary_evaluation": {
+    "comparable_objects": 187,
+    "accuracy": 0.8075,
+    "excluded_unripe_or_over_mature_predictions": 0
+  },
+  "estimated_grade_distribution": {
+    "Grade B": 34,
+    "Grade C": 25,
+    "Grade D": 22,
+    "Grade A": 106
+  },
+  "skipped_unsupported_objects": 251,
+  "skipped_invalid_objects": 2,
+  "important_limitations": [
+    "Metrics are object-crop metrics, not whole-image metrics.",
+    "Unsupported VegMining vegetables are excluded from vegetable accuracy.",
+    "Freshness accuracy includes only Fresh and Damaged/Defective predictions.",
+    "VegMining has no official A/B/C/D grade ground truth.",
+    "OpenCV contour counts are not YOLO detection metrics.",
+    "Results on this dataset do not establish external real-world accuracy."
+  ]
+}

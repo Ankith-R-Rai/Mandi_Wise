@@ -1,0 +1,61 @@
+{
+  "version": "v202611291201",
+  "classes": [
+    "Damaged_Defective",
+    "Fresh",
+    "Over-Mature",
+    "Unripe"
+  ],
+  "accuracy": 0.8951,
+  "precision_weighted": 0.9008,
+  "recall_weighted": 0.8951,
+  "f1_weighted": 0.8949,
+  "per_class": {
+    "Damaged_Defective": {
+      "precision": 0.9439,
+      "recall": 0.8834,
+      "f1": 0.9127
+    },
+    "Fresh": {
+      "precision": 0.8257,
+      "recall": 0.9549,
+      "f1": 0.8856
+    },
+    "Over-Mature": {
+      "precision": 0.9294,
+      "recall": 0.8091,
+      "f1": 0.8651
+    },
+    "Unripe": {
+      "precision": 0.9495,
+      "recall": 0.9792,
+      "f1": 0.9641
+    }
+  },
+  "confusion_matrix": [
+    [
+      303,
+      26,
+      14,
+      0
+    ],
+    [
+      7,
+      360,
+      5,
+      5
+    ],
+    [
+      11,
+      48,
+      250,
+      0
+    ],
+    [
+      0,
+      2,
+      0,
+      94
+    ]
+  ]
+}

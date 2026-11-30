@@ -1,0 +1,162 @@
+{
+  "dataset": "data\\datasets\\quality_4class\\test",
+  "checkpoint_class_order": [
+    "Damaged_Defective",
+    "Fresh",
+    "Over-Mature",
+    "Unripe"
+  ],
+  "skipped": 0,
+  "pipelines": {
+    "Raw": {
+      "images_evaluated": 1125,
+      "accuracy": 0.8951,
+      "classification_report": {
+        "Damaged_Defective": {
+          "precision": 0.9439252336448598,
+          "recall": 0.8833819241982507,
+          "f1-score": 0.9126506024096386,
+          "support": 343.0
+        },
+        "Fresh": {
+          "precision": 0.8256880733944955,
+          "recall": 0.9549071618037135,
+          "f1-score": 0.8856088560885609,
+          "support": 377.0
+        },
+        "Over-Mature": {
+          "precision": 0.929368029739777,
+          "recall": 0.8090614886731392,
+          "f1-score": 0.8650519031141869,
+          "support": 309.0
+        },
+        "Unripe": {
+          "precision": 0.9494949494949495,
+          "recall": 0.9791666666666666,
+          "f1-score": 0.9641025641025641,
+          "support": 96.0
+        },
+        "accuracy": 0.8951111111111111,
+        "macro avg": {
+          "precision": 0.9121190715685205,
+          "recall": 0.9066293103354425,
+          "f1-score": 0.9068534814287377,
+          "support": 1125.0
+        },
+        "weighted avg": {
+          "precision": 0.9007795512453493,
+          "recall": 0.8951111111111111,
+          "f1-score": 0.894905404078243,
+          "support": 1125.0
+        }
+      },
+      "confusion_matrix": [
+        [
+          303,
+          26,
+          14,
+          0
+        ],
+        [
+          7,
+          360,
+          5,
+          5
+        ],
+        [
+          11,
+          48,
+          250,
+          0
+        ],
+        [
+          0,
+          2,
+          0,
+          94
+        ]
+      ],
+      "prediction_distribution": {
+        "Damaged_Defective": 321,
+        "Over-Mature": 269,
+        "Fresh": 436,
+        "Unripe": 99
+      }
+    },
+    "OpenCV": {
+      "images_evaluated": 1125,
+      "accuracy": 0.8684,
+      "classification_report": {
+        "Damaged_Defective": {
+          "precision": 0.9658703071672355,
+          "recall": 0.8250728862973761,
+          "f1-score": 0.889937106918239,
+          "support": 343.0
+        },
+        "Fresh": {
+          "precision": 0.7864923747276689,
+          "recall": 0.9575596816976127,
+          "f1-score": 0.8636363636363636,
+          "support": 377.0
+        },
+        "Over-Mature": {
+          "precision": 0.8795620437956204,
+          "recall": 0.7799352750809061,
+          "f1-score": 0.8267581475128645,
+          "support": 309.0
+        },
+        "Unripe": {
+          "precision": 0.9292929292929293,
+          "recall": 0.9583333333333334,
+          "f1-score": 0.9435897435897436,
+          "support": 96.0
+        },
+        "accuracy": 0.8684444444444445,
+        "macro avg": {
+          "precision": 0.8903044137458636,
+          "recall": 0.8802252941023071,
+          "f1-score": 0.8809803404143026,
+          "support": 1125.0
+        },
+        "weighted avg": {
+          "precision": 0.8789314963339209,
+          "recall": 0.8684444444444445,
+          "f1-score": 0.8683486397599606,
+          "support": 1125.0
+        }
+      },
+      "confusion_matrix": [
+        [
+          283,
+          32,
+          28,
+          0
+        ],
+        [
+          4,
+          361,
+          5,
+          7
+        ],
+        [
+          6,
+          62,
+          241,
+          0
+        ],
+        [
+          0,
+          4,
+          0,
+          92
+        ]
+      ],
+      "prediction_distribution": {
+        "Damaged_Defective": 293,
+        "Over-Mature": 274,
+        "Fresh": 459,
+        "Unripe": 99
+      }
+    }
+  }
+}

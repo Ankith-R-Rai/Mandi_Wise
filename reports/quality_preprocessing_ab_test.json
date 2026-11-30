@@ -1,0 +1,36 @@
+{
+  "evaluated_objects": 187,
+  "skipped": 2,
+  "checkpoint_class_order": [
+    "Damaged_Defective",
+    "Fresh",
+    "Over-Mature",
+    "Unripe"
+  ],
+  "pipelines": {
+    "Raw": {
+      "objects": 187,
+      "binary_comparable_predictions": 187,
+      "binary_coverage": 1.0,
+      "accuracy_on_binary_comparable": 0.8503,
+      "defective_recall_all_defective_objects": 0.6914,
+      "fresh_recall": 0.9717,
+      "prediction_distribution": {
+        "Fresh": 128,
+        "Damaged_Defective": 59
+      }
+    },
+    "OpenCV": {
+      "objects": 187,
+      "binary_comparable_predictions": 187,
+      "binary_coverage": 1.0,
+      "accuracy_on_binary_comparable": 0.8075,
+      "defective_recall_all_defective_objects": 0.5679,
+      "fresh_recall": 0.9906,
+      "prediction_distribution": {
+        "Fresh": 140,
+        "Damaged_Defective": 47
+      }
+    }
+  }
+}
