@@ -55,6 +55,7 @@ public class SchemeInsightDataSeeder {
     }
 
     @EventListener(ApplicationReadyEvent.class)
+    @org.springframework.core.annotation.Order(3)
     @Transactional
     public void onApplicationReady() {
         seedAll();
@@ -556,6 +557,14 @@ public class SchemeInsightDataSeeder {
             desiredTags.add(tag.toLowerCase().trim());
         }
         insight.getInsightCommodities().removeIf(ic -> !desiredTags.contains(ic.getCommodityNormalizedName()));
+        for (InsightCommodity existing : insight.getInsightCommodities()) {
+            if (existing.getCommodity() == null) {
+                Commodity linked = trackedCommodities.get(existing.getCommodityNormalizedName());
+                if (linked != null) {
+                    existing.setCommodity(linked);
+                }
+            }
+        }
         Set<String> existingTags = insight.getInsightCommodities().stream()
                 .map(InsightCommodity::getCommodityNormalizedName)
                 .collect(Collectors.toSet());

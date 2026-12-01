@@ -181,4 +181,60 @@ class InsightServiceTest {
         assertThat(res.getSuggestions()).isEmpty();
         assertThat(res.getMissingContextWarnings()).anyMatch(w -> w.contains("No verified Karnataka crop rotation rule"));
     }
+
+    @Test
+    @DisplayName("Insights sort personalized context matches and district-specific advisories before general ones")
+    void testInsightsSortPersonalizedAndDistrictSpecificFirst() {
+        AgriculturalInsight general = new AgriculturalInsight();
+        general.setId(UUID.randomUUID());
+        general.setSlug("general-soil");
+        general.setTitle("General Karnataka Advisory");
+        general.setCategory("SOIL_NUTRITION");
+        general.setSummary("General summary");
+        general.setContent("General content");
+        general.setApplicableSoilTypes("ALL");
+        general.setApplicableSeasons("ALL");
+        general.setSourceLabel("ICAR-IIHR");
+        general.setReliabilityTier("OFFICIAL_EXTENSION");
+        general.setPublicationStatus("PUBLISHED");
+        general.setLastVerifiedAt(OffsetDateTime.now().minusDays(5));
+
+        AgriculturalInsight statePersonalized = new AgriculturalInsight();
+        statePersonalized.setId(UUID.randomUUID());
+        statePersonalized.setSlug("state-personalized");
+        statePersonalized.setTitle("Red Loam Tomato Advisory");
+        statePersonalized.setCategory("CROP_PLANNING");
+        statePersonalized.setSummary("Summary");
+        statePersonalized.setContent("Content");
+        statePersonalized.setApplicableSoilTypes("RED_LOAM");
+        statePersonalized.setApplicableSeasons("KHARIF");
+        statePersonalized.setSourceLabel("UAS Bengaluru");
+        statePersonalized.setReliabilityTier("OFFICIAL_EXTENSION");
+        statePersonalized.setPublicationStatus("PUBLISHED");
+        statePersonalized.setLastVerifiedAt(OffsetDateTime.now().minusDays(5));
+
+        AgriculturalInsight districtPersonalized = new AgriculturalInsight();
+        districtPersonalized.setId(UUID.randomUUID());
+        districtPersonalized.setSlug("kolar-personalized");
+        districtPersonalized.setTitle("Kolar District Advisory");
+        districtPersonalized.setCategory("PEST_DISEASE");
+        districtPersonalized.setSummary("Kolar summary");
+        districtPersonalized.setContent("Kolar content");
+        districtPersonalized.setDistrict("Kolar");
+        districtPersonalized.setApplicableSoilTypes("RED_LOAM");
+        districtPersonalized.setApplicableSeasons("KHARIF");
+        districtPersonalized.setSourceLabel("ICAR-KVK Kolar");
+        districtPersonalized.setReliabilityTier("OFFICIAL_EXTENSION");
+        districtPersonalized.setPublicationStatus("PUBLISHED");
+        districtPersonalized.setLastVerifiedAt(OffsetDateTime.now().minusDays(5));
+
+        when(insightRepository.findDistinctWithCommodities())
+                .thenReturn(List.of(general, statePersonalized, districtPersonalized));
+
+        InsightsOverviewResponseDto res = insightService.getInsights(null, null, "Kolar", "RED_LOAM", "KHARIF", null, null);
+
+        assertThat(res.getInsights())
+                .extracting(AgriculturalInsightDto::getSlug)
+                .containsExactly("kolar-personalized", "state-personalized", "general-soil");
+    }
 }

@@ -113,7 +113,7 @@ public class SchemeService {
             return new FarmerContextSnapshotDto(false, null, null, null, null);
         }
 
-        Optional<User> userOpt = userRepository.findByEmail(emailOrNull.trim());
+        Optional<User> userOpt = userRepository.findByEmail(emailOrNull.trim().toLowerCase(Locale.ROOT));
         if (userOpt.isEmpty()) {
             return new FarmerContextSnapshotDto(false, null, null, null, null);
         }
@@ -277,6 +277,15 @@ public class SchemeService {
             }
         }
 
+        // Non-ACTIVE gate (evaluated regardless of empty guest context)
+        if ("INACTIVE".equalsIgnoreCase(s.getSchemeStatus())) {
+            dto.setMatchReasons(matchReasons);
+            dto.setMissingContextFields(missingFields);
+            dto.setUnmetCriteria(unmetCriteria);
+            dto.setEligibilityMatch("NOT_MATCHING_CRITERIA");
+            return;
+        }
+
         // Handle completely empty context cleanly
         if (ctx.isAllEmpty()) {
             if (missingFields.isEmpty()) {
@@ -293,11 +302,6 @@ public class SchemeService {
         dto.setMissingContextFields(missingFields);
         dto.setUnmetCriteria(unmetCriteria);
 
-        // Non-ACTIVE gate
-        if ("INACTIVE".equalsIgnoreCase(s.getSchemeStatus())) {
-            dto.setEligibilityMatch("NOT_MATCHING_CRITERIA");
-            return;
-        }
         if (outdated) {
             dto.setEligibilityMatch(unmetCriteria.isEmpty() ? "PARTIAL_MATCH_CHECK_CRITERIA" : "NOT_MATCHING_CRITERIA");
             return;

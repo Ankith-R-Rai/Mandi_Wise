@@ -42,7 +42,7 @@ export const SchemesInsightsPage: React.FC = () => {
   const [profileSnapshot, setProfileSnapshot] = useState<FarmerContextSnapshot | null>(null);
   const [context, setContext] = useState<FarmContextState>(EMPTY_CONTEXT);
 
-  const applyProfileToContext = useCallback((snapshot: FarmerContextSnapshot) => {
+  const applyProfileToContext = useCallback((snapshot: FarmerContextSnapshot, forceCategory = false) => {
     setContext((prev) => ({
       ...prev,
       district: snapshot.district || prev.district,
@@ -51,7 +51,7 @@ export const SchemesInsightsPage: React.FC = () => {
           ? String(snapshot.landAreaAcres)
           : prev.landAreaAcres,
       farmerCategory:
-        snapshot.landAreaAcres !== null && snapshot.landAreaAcres !== undefined && !prev.farmerCategory
+        snapshot.landAreaAcres !== null && snapshot.landAreaAcres !== undefined && (forceCategory || !prev.farmerCategory)
           ? snapshot.landAreaAcres <= 5
             ? 'SMALL_MARGINAL'
             : 'MEDIUM_LARGE'
@@ -97,7 +97,7 @@ export const SchemesInsightsPage: React.FC = () => {
 
   const handleSyncProfile = () => {
     if (profileSnapshot?.hasFarmProfile) {
-      applyProfileToContext(profileSnapshot);
+      applyProfileToContext(profileSnapshot, true);
     }
   };
 

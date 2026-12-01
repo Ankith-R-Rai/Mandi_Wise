@@ -131,6 +131,44 @@ class SchemeInsightControllerIntegrationTest {
         mockMvc.perform(get("/api/v1/schemes/" + UUID.randomUUID()))
                 .andExpect(status().isNotFound())
                 .andExpect(jsonPath("$.success").value(false));
+
+        mockMvc.perform(get("/api/v1/schemes/not-a-uuid"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.success").value(false))
+                .andExpect(jsonPath("$.errorCode").value("INVALID_PARAMETER"));
+
+        mockMvc.perform(get("/api/v1/schemes").param("landAreaAcres", "abc"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.success").value(false))
+                .andExpect(jsonPath("$.errorCode").value("INVALID_PARAMETER"));
+    }
+
+    @Test
+    @DisplayName("INACTIVE scheme evaluates to NOT_MATCHING_CRITERIA even when guest farm context is empty")
+    void testInactiveSchemeNotMatchingEvenWithEmptyContext() throws Exception {
+        GovernmentScheme inactive = new GovernmentScheme();
+        inactive.setSlug("test-inactive-scheme");
+        inactive.setName("Closed Scheme Fixture");
+        inactive.setShortSummary("Closed fixture");
+        inactive.setDescription("Desc");
+        inactive.setCategory("SUBSIDY_EQUIPMENT");
+        inactive.setAdministeringDepartment("Dept of Agriculture");
+        inactive.setLevel("STATE");
+        inactive.setEligibilitySummary("All");
+        inactive.setBenefitsSummary("Closed");
+        inactive.setRequiredDocuments("Aadhaar");
+        inactive.setApplicationSteps("Closed");
+        inactive.setApplicationUrl("https://raitamitra.karnataka.gov.in");
+        inactive.setOfficialSourceLabel("Raitha Mitra");
+        inactive.setLastVerifiedAt(OffsetDateTime.now().minusDays(10));
+        inactive.setSchemeStatus("INACTIVE");
+        inactive.setActive(true);
+        schemeRepository.save(inactive);
+
+        mockMvc.perform(get("/api/v1/schemes"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data[?(@.slug=='test-inactive-scheme')].eligibilityMatch")
+                        .value(hasItem("NOT_MATCHING_CRITERIA")));
     }
 
     @Test

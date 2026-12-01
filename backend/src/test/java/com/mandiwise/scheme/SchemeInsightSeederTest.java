@@ -72,6 +72,11 @@ class SchemeInsightSeederTest {
                 .anyMatch(ic -> "green chilli".equals(ic.getCommodityNormalizedName()) && ic.getCommodity() == null);
         assertThat(hasGreenChilliWithNullFk).isTrue();
 
+        boolean hasTrackedTomatoWithCommodityFk = insights.stream()
+                .flatMap(i -> i.getInsightCommodities().stream())
+                .anyMatch(ic -> "tomato".equals(ic.getCommodityNormalizedName()) && ic.getCommodity() != null);
+        assertThat(hasTrackedTomatoWithCommodityFk).isTrue();
+
         assertThat(rotationRuleRepository.findByPreviousCropNormalizedIgnoreCaseOrderByPriorityRankAsc("tomato"))
                 .hasSizeGreaterThanOrEqualTo(2);
 

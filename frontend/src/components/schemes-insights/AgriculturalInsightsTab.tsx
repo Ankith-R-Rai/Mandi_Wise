@@ -35,6 +35,7 @@ export const AgriculturalInsightsTab: React.FC<AgriculturalInsightsTabProps> = (
   const [overview, setOverview] = useState<InsightsOverviewResponse | null>(null);
   const [loading, setLoading] = useState<boolean>(true);
   const [error, setError] = useState<string | null>(null);
+  const [retryTick, setRetryTick] = useState<number>(0);
 
   useEffect(() => {
     let cancelled = false;
@@ -67,7 +68,7 @@ export const AgriculturalInsightsTab: React.FC<AgriculturalInsightsTabProps> = (
     return () => {
       cancelled = true;
     };
-  }, [context.crop, context.district, context.soilType, context.season, category, reliabilityTier, search]);
+  }, [context.crop, context.district, context.soilType, context.season, category, reliabilityTier, search, retryTick]);
 
   const resetFilters = () => {
     setCategory('');
@@ -178,7 +179,7 @@ export const AgriculturalInsightsTab: React.FC<AgriculturalInsightsTabProps> = (
             action={
               <button
                 type="button"
-                onClick={resetFilters}
+                onClick={() => setRetryTick((t) => t + 1)}
                 className="bg-forest text-white text-xs font-bold px-4 py-2 rounded-xl cursor-pointer"
               >
                 Retry

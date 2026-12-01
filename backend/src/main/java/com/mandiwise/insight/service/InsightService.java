@@ -86,8 +86,8 @@ public class InsightService {
 
         // Prioritize context-matched and district-specific records first
         filtered.sort(Comparator
-                .comparing(AgriculturalInsightDto::isPersonalizedMatch).reversed()
-                .thenComparing(AgriculturalInsightDto::isDistrictSpecific).reversed());
+                .comparing(AgriculturalInsightDto::isPersonalizedMatch, Comparator.reverseOrder())
+                .thenComparing(AgriculturalInsightDto::isDistrictSpecific, Comparator.reverseOrder()));
 
         InsightsOverviewResponseDto response = new InsightsOverviewResponseDto();
         response.setInsights(filtered);

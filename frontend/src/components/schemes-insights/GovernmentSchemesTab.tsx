@@ -37,6 +37,7 @@ export const GovernmentSchemesTab: React.FC<GovernmentSchemesTabProps> = ({
   const [loading, setLoading] = useState<boolean>(true);
   const [error, setError] = useState<string | null>(null);
   const [selectedSchemeId, setSelectedSchemeId] = useState<string | null>(null);
+  const [retryTick, setRetryTick] = useState<number>(0);
 
   useEffect(() => {
     let cancelled = false;
@@ -68,7 +69,7 @@ export const GovernmentSchemesTab: React.FC<GovernmentSchemesTabProps> = ({
     return () => {
       cancelled = true;
     };
-  }, [level, category, search, includeOutdated, potentiallyEligibleOnly, context]);
+  }, [level, category, search, includeOutdated, potentiallyEligibleOnly, context, retryTick]);
 
   const resetLocalFilters = () => {
     setLevel('');
@@ -210,7 +211,7 @@ export const GovernmentSchemesTab: React.FC<GovernmentSchemesTabProps> = ({
           action={
             <button
               type="button"
-              onClick={resetLocalFilters}
+              onClick={() => setRetryTick((t) => t + 1)}
               className="bg-forest text-white text-xs font-bold px-4 py-2 rounded-xl cursor-pointer"
             >
               Retry

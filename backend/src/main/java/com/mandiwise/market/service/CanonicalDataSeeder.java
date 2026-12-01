@@ -57,6 +57,7 @@ public class CanonicalDataSeeder {
     }
 
     @EventListener(ApplicationReadyEvent.class)
+    @org.springframework.core.annotation.Order(1)
     public void onApplicationReady() {
         log.info("Ensuring canonical market data and coordinates are up to date...");
         int count = seedCanonicalData();
