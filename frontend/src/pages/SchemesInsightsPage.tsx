@@ -3,6 +3,7 @@ import { Landmark, Sprout, ShieldCheck } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { Tabs, type TabItem } from '../components/ui/Tabs';
 import { FarmContextBar } from '../components/schemes-insights/FarmContextBar';
+import { GovernmentSchemesTab } from '../components/schemes-insights/GovernmentSchemesTab';
 import { schemesInsightsService } from '../services/schemesInsightsService';
 import type {
   FarmContextState,
@@ -156,11 +157,9 @@ export const SchemesInsightsPage: React.FC = () => {
           onResetContext={() => setContext(EMPTY_CONTEXT)}
         />
 
-        {/* Tab Views (Populated in Tasks 6 & 7) */}
+        {/* Tab Views */}
         {activeTab === 'schemes' ? (
-          <div className="bg-white border border-emerald-900/10 rounded-3xl p-8 text-center text-sm text-surface-muted">
-            Loading Government Schemes module...
-          </div>
+          <GovernmentSchemesTab context={context} filterOptions={filterOptions} />
         ) : (
           <div className="bg-white border border-emerald-900/10 rounded-3xl p-8 text-center text-sm text-surface-muted">
             Loading Agricultural Insights &amp; Crop Rotation module...
