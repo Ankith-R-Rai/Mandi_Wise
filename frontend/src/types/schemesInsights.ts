@@ -101,11 +101,42 @@ export interface InsightsOverviewResponse {
   advisoryDisclaimer: string;
 }
 
+export type RotationSortBy = 'COMPOSITE' | 'PROFIT' | 'WEATHER_AND_FARM';
+
+export interface DistrictWeatherSnapshot {
+  district: string;
+  avgTempMinC: number;
+  avgTempMaxC: number;
+  totalRain14dMm: number;
+  rainyDaysCount: number;
+  outlookWindowLabel: string;
+  liveForecast: boolean;
+  sourceLabel: string;
+  sourceUrl: string | null;
+  retrievedAt: string;
+}
+
 export interface CropRotationSuggestion {
   slug: string;
   recommendedNextCrop: string;
   recommendedFamily: string;
   suitabilityScore: number;
+  compositeScore: number;
+  agronomyScore: number;
+  weatherScore: number;
+  profitScore: number;
+  weatherFitSummary: string;
+  priceBasisType: 'AGMARKNET_LIVE' | 'GOVT_MSP' | 'MARKET_LINKED_ESTIMATE' | string;
+  priceBasisLabel: string;
+  estimatedPricePerQuintal: number;
+  expectedYieldMinQAcre: number;
+  expectedYieldMaxQAcre: number;
+  estimatedCostPerAcre: number;
+  estimatedNetMinPerAcre: number;
+  estimatedNetMaxPerAcre: number;
+  estimatedTotalNetMinForFarm: number | null;
+  estimatedTotalNetMaxForFarm: number | null;
+  economicSourceLabel: string;
   matchedConditions: string[];
   agronomicRationale: string;
   soilBenefitSummary: string;
@@ -117,6 +148,9 @@ export interface CropRotationSuggestion {
 export interface CropRotationResponse {
   previousCrop: string;
   previousCropFamily: string;
+  sortBy: RotationSortBy;
+  landAreaAcres: number | null;
+  weatherSnapshot: DistrictWeatherSnapshot | null;
   suggestions: CropRotationSuggestion[];
   missingContextWarnings: string[];
   advisoryDisclaimer: string;

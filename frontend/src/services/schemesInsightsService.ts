@@ -119,14 +119,21 @@ export const schemesInsightsService = {
     soilType?: string;
     irrigationType?: string;
     season?: string;
+    landAreaAcres?: string;
+    sortBy?: 'COMPOSITE' | 'PROFIT' | 'WEATHER_AND_FARM';
   }): Promise<CropRotationResponse> {
-    const query: Record<string, string> = {
+    const query: Record<string, string | number> = {
       previousCrop: params.previousCrop || 'Tomato',
+      sortBy: params.sortBy || 'COMPOSITE',
     };
     if (params.district?.trim()) query.district = params.district.trim();
     if (params.soilType?.trim()) query.soilType = params.soilType.trim();
     if (params.irrigationType?.trim()) query.irrigationType = params.irrigationType.trim();
     if (params.season?.trim()) query.season = params.season.trim();
+    const acresNum = params.landAreaAcres ? Number(params.landAreaAcres) : NaN;
+    if (!Number.isNaN(acresNum) && acresNum > 0) {
+      query.landAreaAcres = acresNum;
+    }
 
     const response = await apiClient.get<ApiResponse<CropRotationResponse>>('/insights/crop-rotation', {
       params: query,
