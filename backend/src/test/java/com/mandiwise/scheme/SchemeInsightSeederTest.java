@@ -78,7 +78,20 @@ class SchemeInsightSeederTest {
         assertThat(hasTrackedTomatoWithCommodityFk).isTrue();
 
         assertThat(rotationRuleRepository.findByPreviousCropNormalizedIgnoreCaseOrderByPriorityRankAsc("tomato"))
-                .hasSizeGreaterThanOrEqualTo(2);
+                .hasSizeGreaterThanOrEqualTo(2)
+                .allSatisfy(rule -> {
+                    assertThat(rule.getIdealTempMinC()).isNotNull();
+                    assertThat(rule.getIdealTempMaxC()).isNotNull();
+                    assertThat(rule.getPriceBasisType()).isNotBlank();
+                    assertThat(rule.getExpectedYieldMaxQAcre()).isNotNull();
+                    assertThat(rule.getEstimatedCostPerAcre()).isNotNull();
+                    assertThat(rule.getEconomicSourceLabel()).isNotBlank();
+                });
+
+        assertThat(rotationRuleRepository.findByPreviousCropNormalizedIgnoreCaseOrderByPriorityRankAsc("ragi"))
+                .isNotEmpty()
+                .anyMatch(rule -> "AGMARKNET_LIVE".equals(rule.getPriceBasisType())
+                        && "Tomato".equalsIgnoreCase(rule.getTrackedCommodityName()));
 
         // Commodities table untouched for APMC-tracked price crops only
         assertThat(commodityRepository.count()).isEqualTo(3);

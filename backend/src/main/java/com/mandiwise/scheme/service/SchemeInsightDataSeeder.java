@@ -589,7 +589,10 @@ public class SchemeInsightDataSeeder {
                 "Non-host grass family crop that interrupts soil-borne Ralstonia solanacearum (Bacterial Wilt) and root-knot nematode buildup after Tomato.",
                 "Fibrous millet roots scavenge deep residual potassium/phosphorus, rebuild organic tilth, and minimize moisture-stress wilt carryover.",
                 "Not a guaranteed profit boost on its own; check local Ragi procurement/MSP norms and avoid sowing into waterlogged low-lying patches.",
-                "ICAR-IIHR & UAS Bengaluru Package of Practices (iihr.res.in)"
+                "ICAR-IIHR & UAS Bengaluru Package of Practices (iihr.res.in)",
+                20.0, 32.0, 20.0, 110.0,
+                "GOVT_MSP", null, 4886.00, 5.00, 7.50, 16500.00,
+                "GoI CCEA MSP 2025-26 (pib.gov.in) & DES Karnataka Avg Yield"
         );
 
         upsertRotation(
@@ -601,7 +604,10 @@ public class SchemeInsightDataSeeder {
                 "Short-duration legume breaks continuous Solanaceae pathogen cycles while biologically fixing atmospheric nitrogen in depleted tomato beds.",
                 "Improves topsoil nitrogen reserves and supports beneficial rhizosphere microbes when crop residue is incorporated post-harvest.",
                 "Verify soil drainage before monsoon sowing and monitor pod borers; legume performance still depends on balanced phosphorus & rhizobium status.",
-                "ICAR-IIHR Bengaluru Vegetable Rotation Advisory (iihr.res.in)"
+                "ICAR-IIHR Bengaluru Vegetable Rotation Advisory (iihr.res.in)",
+                18.0, 30.0, 15.0, 80.0,
+                "MARKET_LINKED_ESTIMATE", null, 2800.00, 18.00, 26.00, 26000.00,
+                "UAS Bengaluru PoP Yield Benchmark & Karnataka APMC Range (No GoI MSP)"
         );
 
         upsertRotation(
@@ -613,7 +619,10 @@ public class SchemeInsightDataSeeder {
                 "Allium roots do not host solanaceous bacterial wilt strains or tomato fruit borers, creating an effective high-value vegetable break.",
                 "Shallow fibrous bulb rooting utilizes upper soil moisture cleanly without competing at deep taproot disease zones.",
                 "Requires well-drained friable soil and careful pre-monsoon curing management; avoid if root-knot nematode load is already severe without bio-control.",
-                "ICAR-IIHR / ICAR-DOGR Cropping Systems Research"
+                "ICAR-IIHR / ICAR-DOGR Cropping Systems Research",
+                16.0, 30.0, 5.0, 65.0,
+                "AGMARKNET_LIVE", "Onion", 2200.00, 65.00, 90.00, 52000.00,
+                "Live AGMARKNET Modal Price + ICAR-DOGR / UAS Bengaluru Bulb Economics"
         );
 
         upsertRotation(
@@ -625,7 +634,10 @@ public class SchemeInsightDataSeeder {
                 "ICAR-CPRI strongly warns against planting Potato near/after Tomato, Brinjal, or Chilli; Maize serves as a non-host break suppressing Late Blight debris and soil nematodes.",
                 "Breaks dense soil compaction left after ridge-and-furrow potato harvesting and recycles leftover tuber nutrients.",
                 "Confirm Fall Armyworm monitoring at whorl stage and verify local market/fodder demand; yield varies with rainfall distribution in rainfed Hassan belts.",
-                "ICAR-Central Potato Research Institute (cpri.icar.gov.in)"
+                "ICAR-Central Potato Research Institute (cpri.icar.gov.in)",
+                18.0, 32.0, 25.0, 120.0,
+                "GOVT_MSP", null, 2400.00, 10.00, 14.00, 19500.00,
+                "GoI CCEA MSP 2025-26 (pib.gov.in) & DES Karnataka Hybrid Maize Yield"
         );
 
         upsertRotation(
@@ -637,7 +649,10 @@ public class SchemeInsightDataSeeder {
                 "Short-cycle legume or green manure break restores organic carbon after heavy potato tillage and reduces Phytophthora & bacterial wilt survival.",
                 "Boosts soil organic matter and nitrogen availability for the subsequent cropping cycle while suppressing broadleaf weeds.",
                 "Requires timely incorporation before flowering if used as green manure; consult local RSK if soil pH is strongly acidic (<5.5).",
-                "ICAR-CPRI & UAS Bengaluru Agronomy Guidelines"
+                "ICAR-CPRI & UAS Bengaluru Agronomy Guidelines",
+                22.0, 34.0, 15.0, 75.0,
+                "GOVT_MSP", null, 8682.00, 2.50, 4.00, 14500.00,
+                "GoI Moong MSP 2024-25 (pib.gov.in) & DES Karnataka Rainfed Pulse Yield"
         );
 
         upsertRotation(
@@ -649,7 +664,10 @@ public class SchemeInsightDataSeeder {
                 "ICAR-DOGR recommends rotating away from Allium species (onion/garlic) to break Purple Blotch (Alternaria porri) spores surviving on field debris.",
                 "Deeper cereal root architecture opens heavy black cotton soils in Dharwad and Gadag and prevents shallow nutrient mining.",
                 "Destroy or deep-plough infected onion residues prior to sowing; DOGR recommends up to a 2-3 year Allium break where Purple Blotch is endemic.",
-                "ICAR-DOGR (dogr.res.in) — Dharwad/Gadag Onion Guidelines"
+                "ICAR-DOGR (dogr.res.in) — Dharwad/Gadag Onion Guidelines",
+                20.0, 33.0, 15.0, 95.0,
+                "GOVT_MSP", null, 3699.00, 6.00, 9.50, 16000.00,
+                "GoI CCEA Jowar MSP 2025-26 (pib.gov.in) & UAS Dharwad Yield Range"
         );
 
         upsertRotation(
@@ -661,7 +679,10 @@ public class SchemeInsightDataSeeder {
                 "Pulse rotation in Karnataka Rabi black-soil tracts cuts foliar fungal carryover from Kharif onion while adding residual soil nitrogen.",
                 "Enriches nitrogen balance naturally via root nodules and helps suppress Allium-specific soil pathogens.",
                 "Ensure pre-sowing seed treatment with Trichoderma against chickpea wilt in poorly drained black cotton soils.",
-                "ICAR-DOGR & UAS Dharwad/Bengaluru Cropping Systems"
+                "ICAR-DOGR & UAS Dharwad/Bengaluru Cropping Systems",
+                15.0, 27.0, 0.0, 40.0,
+                "GOVT_MSP", null, 5650.00, 3.50, 5.20, 15000.00,
+                "GoI RMS Gram MSP 2025-26 (pib.gov.in) & DES Karnataka Rabi Yield"
         );
 
         upsertRotation(
@@ -673,7 +694,10 @@ public class SchemeInsightDataSeeder {
                 "Interrupts invasive Black Thrips (Thrips parvispinus) and Solanaceae anthracnose/die-back carryover caused by consecutive chilli monoculture.",
                 "Millet + Pigeonpea intercropping diversifies canopy microclimate, restores soil structure, and lowers fertilizer dependency.",
                 "Clean field bund weeds prior to planting to avoid harbouring lingering thrips; verify spacing for intercrop combinations with RSK.",
-                "UAS Bengaluru & ICAR-IIHR Chilli IPM Package (uasbangalore.edu.in)"
+                "UAS Bengaluru & ICAR-IIHR Chilli IPM Package (uasbangalore.edu.in)",
+                20.0, 32.0, 20.0, 110.0,
+                "GOVT_MSP", null, 4886.00, 5.00, 7.50, 16500.00,
+                "GoI CCEA Ragi MSP 2025-26 (pib.gov.in) & DES Karnataka Yield Range"
         );
 
         upsertRotation(
@@ -685,7 +709,10 @@ public class SchemeInsightDataSeeder {
                 "Utilizes existing drip bed infrastructure while breaking solanaceous wilt and thrips cycles on irrigated Karnataka horticulture plots.",
                 "Replenishes nitrogen and organic carbon drained by long-duration multi-picking green chilli crops.",
                 "Flush drip lines and sanitize old mulch/debris before transplanting beans; check Soil Health Card boron/zinc levels.",
-                "ICAR-IIHR Horticulture Cropping Guidelines (iihr.res.in)"
+                "ICAR-IIHR Horticulture Cropping Guidelines (iihr.res.in)",
+                18.0, 29.0, 10.0, 65.0,
+                "MARKET_LINKED_ESTIMATE", null, 2800.00, 20.00, 28.00, 27000.00,
+                "UAS Bengaluru Horticulture PoP & APMC Range (No GoI MSP)"
         );
 
         upsertRotation(
@@ -697,7 +724,70 @@ public class SchemeInsightDataSeeder {
                 "Brinjal Shoot & Fruit Borer (Leucinodes orbonalis) and Bacterial Wilt target Solanaceae hosts; rotating to Maize or Cowpea starves overwintering larvae and soil inoculum.",
                 "Improves soil aeration, breaks pest pupation cycles, and recovers soil organic nitrogen if legume residues are turned in.",
                 "Never follow Brinjal directly with Tomato, Potato, or Chilli. Infested previous crop stems/fruits must be destroyed off-field.",
-                "ICAR-IIHR & UAS Bengaluru Vegetable IPM (iihr.res.in)"
+                "ICAR-IIHR & UAS Bengaluru Vegetable IPM (iihr.res.in)",
+                18.0, 32.0, 20.0, 110.0,
+                "GOVT_MSP", null, 2400.00, 10.00, 14.00, 19500.00,
+                "GoI CCEA Maize MSP 2025-26 (pib.gov.in) & DES Karnataka Yield Range"
+        );
+
+        upsertRotation(
+                "ragi-to-tomato",
+                "ragi", "Poaceae",
+                "Tomato", "Solanaceae (Vegetable)",
+                "RED_LOAM,LATERITE,ALLUVIAL", "RABI,KHARIF,ZAID", "DRIP,BOREWELL",
+                1,
+                "Rotating into Tomato after a non-host Ragi millet break provides low bacterial wilt and root-knot nematode pressure for high-value vegetable cultivation.",
+                "Millet root residues enhance soil friability and water-holding capacity prior to raised-bed Tomato transplanting.",
+                "Requires drip/borewell irrigation and staking/IPM readiness; fresh market Tomato prices fluctuate sharply across APMCs.",
+                "ICAR-IIHR & UAS Bengaluru Cropping Sequence (iihr.res.in)",
+                18.0, 30.0, 5.0, 65.0,
+                "AGMARKNET_LIVE", "Tomato", 1800.00, 90.00, 125.00, 72000.00,
+                "Live AGMARKNET Modal Price + UAS Bengaluru Irrigated Tomato Economics"
+        );
+
+        upsertRotation(
+                "ragi-to-groundnut",
+                "ragi", "Poaceae",
+                "Groundnut", "Fabaceae (Oilseed)",
+                "RED_LOAM,LATERITE,ALLUVIAL", "KHARIF,RABI", "RAINFED,BOREWELL,DRIP",
+                2,
+                "Oilseed-legume break after Finger Millet fixes symbiotic nitrogen and fits well in red sandy-loam districts like Tumakuru, Chitradurga, and Kolar.",
+                "Legume nodulation replenishes nitrogen while breaking cereal weed cycles.",
+                "Avoid heavy wet clay soils where pod rot can occur; check gypsum application at pegging stage per Soil Health Card.",
+                "UAS Bengaluru & ICAR Groundnut Agronomy",
+                22.0, 33.0, 20.0, 95.0,
+                "GOVT_MSP", null, 7263.00, 3.50, 5.50, 21000.00,
+                "GoI CCEA Groundnut MSP 2025-26 (pib.gov.in) & DES Karnataka Yield"
+        );
+
+        upsertRotation(
+                "maize-to-onion",
+                "maize", "Poaceae",
+                "Onion", "Amaryllidaceae (Allium)",
+                "BLACK_COTTON,RED_LOAM,ALLUVIAL", "RABI,KHARIF", "DRIP,BOREWELL",
+                1,
+                "Following Maize with Onion breaks cereal pest cycles (Fall Armyworm) while taking advantage of deep-tilled friable soil for bulb development.",
+                "Non-Allium preceding cereal minimizes Purple Blotch spore load before Onion transplanting.",
+                "Ensure well-decomposed FYM and avoid standing water during bulb maturity; monitor live APMC onion arrivals before harvest.",
+                "ICAR-DOGR & UAS Dharwad Cropping Systems",
+                16.0, 30.0, 5.0, 65.0,
+                "AGMARKNET_LIVE", "Onion", 2200.00, 65.00, 90.00, 52000.00,
+                "Live AGMARKNET Modal Price + ICAR-DOGR Bulb Economics"
+        );
+
+        upsertRotation(
+                "maize-to-soybean",
+                "maize", "Poaceae",
+                "Soybean (Yellow)", "Fabaceae (Oilseed)",
+                "BLACK_COTTON,RED_LOAM,ALLUVIAL", "KHARIF", "RAINFED,BOREWELL",
+                2,
+                "High-protein legume oilseed rotation after Maize cuts cereal nutrient depletion and thrives in North Karnataka Kharif black soils.",
+                "Biological nitrogen fixation reduces urea requirement by 25-30% in the subsequent season.",
+                "Requires well-drained soil during germination; treat seed with Rhizobium + fungicide for Belagavi/Dharwad belts.",
+                "UAS Dharwad & ICAR Soybean Agronomy",
+                20.0, 31.0, 25.0, 120.0,
+                "GOVT_MSP", null, 5328.00, 4.00, 6.00, 17500.00,
+                "GoI CCEA Soybean MSP 2025-26 (pib.gov.in) & DES Karnataka Yield"
         );
     }
 
@@ -705,7 +795,10 @@ public class SchemeInsightDataSeeder {
             String slug, String prevNorm, String prevFamily,
             String nextCrop, String nextFamily,
             String soilTypes, String seasons, String irrigationTypes,
-            int priorityRank, String rationale, String soilBenefit, String cautions, String sourceLabel) {
+            int priorityRank, String rationale, String soilBenefit, String cautions, String sourceLabel,
+            double tempMinC, double tempMaxC, double rainMinMm, double rainMaxMm,
+            String priceBasisType, String trackedCommodityName, double refPriceQ,
+            double yieldMinQAcre, double yieldMaxQAcre, double costPerAcre, String economicSourceLabel) {
 
         CropRotationRule rule = rotationRuleRepository.findBySlug(slug).orElseGet(CropRotationRule::new);
         rule.setSlug(slug);
@@ -722,6 +815,17 @@ public class SchemeInsightDataSeeder {
         rule.setCautionsAndLimitations(cautions);
         rule.setSourceLabel(sourceLabel);
         rule.setLastVerifiedAt(VERIFIED_DATE);
+        rule.setIdealTempMinC(BigDecimal.valueOf(tempMinC));
+        rule.setIdealTempMaxC(BigDecimal.valueOf(tempMaxC));
+        rule.setIdealRain14dMinMm(BigDecimal.valueOf(rainMinMm));
+        rule.setIdealRain14dMaxMm(BigDecimal.valueOf(rainMaxMm));
+        rule.setPriceBasisType(priceBasisType);
+        rule.setTrackedCommodityName(trackedCommodityName);
+        rule.setReferencePricePerQuintal(BigDecimal.valueOf(refPriceQ));
+        rule.setExpectedYieldMinQAcre(BigDecimal.valueOf(yieldMinQAcre));
+        rule.setExpectedYieldMaxQAcre(BigDecimal.valueOf(yieldMaxQAcre));
+        rule.setEstimatedCostPerAcre(BigDecimal.valueOf(costPerAcre));
+        rule.setEconomicSourceLabel(economicSourceLabel);
         rotationRuleRepository.save(rule);
     }
 

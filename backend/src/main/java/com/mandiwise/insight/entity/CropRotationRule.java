@@ -2,6 +2,7 @@ package com.mandiwise.insight.entity;
 
 import jakarta.persistence.*;
 
+import java.math.BigDecimal;
 import java.time.OffsetDateTime;
 import java.util.UUID;
 
@@ -55,6 +56,39 @@ public class CropRotationRule {
     @Column(name = "last_verified_at", nullable = false)
     private OffsetDateTime lastVerifiedAt = OffsetDateTime.now();
 
+    @Column(name = "ideal_temp_min_c", precision = 5, scale = 2)
+    private BigDecimal idealTempMinC;
+
+    @Column(name = "ideal_temp_max_c", precision = 5, scale = 2)
+    private BigDecimal idealTempMaxC;
+
+    @Column(name = "ideal_rain_14d_min_mm", precision = 6, scale = 2)
+    private BigDecimal idealRain14dMinMm;
+
+    @Column(name = "ideal_rain_14d_max_mm", precision = 6, scale = 2)
+    private BigDecimal idealRain14dMaxMm;
+
+    @Column(name = "price_basis_type", nullable = false, length = 40)
+    private String priceBasisType = "MARKET_LINKED_ESTIMATE";
+
+    @Column(name = "tracked_commodity_name", length = 80)
+    private String trackedCommodityName;
+
+    @Column(name = "reference_price_per_quintal", precision = 10, scale = 2)
+    private BigDecimal referencePricePerQuintal;
+
+    @Column(name = "expected_yield_min_q_acre", precision = 8, scale = 2)
+    private BigDecimal expectedYieldMinQAcre;
+
+    @Column(name = "expected_yield_max_q_acre", precision = 8, scale = 2)
+    private BigDecimal expectedYieldMaxQAcre;
+
+    @Column(name = "estimated_cost_per_acre", precision = 12, scale = 2)
+    private BigDecimal estimatedCostPerAcre;
+
+    @Column(name = "economic_source_label", length = 200)
+    private String economicSourceLabel;
+
     public CropRotationRule() {}
 
     public UUID getId() { return id; }
@@ -101,4 +135,37 @@ public class CropRotationRule {
 
     public OffsetDateTime getLastVerifiedAt() { return lastVerifiedAt; }
     public void setLastVerifiedAt(OffsetDateTime lastVerifiedAt) { this.lastVerifiedAt = lastVerifiedAt; }
+
+    public BigDecimal getIdealTempMinC() { return idealTempMinC; }
+    public void setIdealTempMinC(BigDecimal idealTempMinC) { this.idealTempMinC = idealTempMinC; }
+
+    public BigDecimal getIdealTempMaxC() { return idealTempMaxC; }
+    public void setIdealTempMaxC(BigDecimal idealTempMaxC) { this.idealTempMaxC = idealTempMaxC; }
+
+    public BigDecimal getIdealRain14dMinMm() { return idealRain14dMinMm; }
+    public void setIdealRain14dMinMm(BigDecimal idealRain14dMinMm) { this.idealRain14dMinMm = idealRain14dMinMm; }
+
+    public BigDecimal getIdealRain14dMaxMm() { return idealRain14dMaxMm; }
+    public void setIdealRain14dMaxMm(BigDecimal idealRain14dMaxMm) { this.idealRain14dMaxMm = idealRain14dMaxMm; }
+
+    public String getPriceBasisType() { return priceBasisType; }
+    public void setPriceBasisType(String priceBasisType) { this.priceBasisType = priceBasisType; }
+
+    public String getTrackedCommodityName() { return trackedCommodityName; }
+    public void setTrackedCommodityName(String trackedCommodityName) { this.trackedCommodityName = trackedCommodityName; }
+
+    public BigDecimal getReferencePricePerQuintal() { return referencePricePerQuintal; }
+    public void setReferencePricePerQuintal(BigDecimal referencePricePerQuintal) { this.referencePricePerQuintal = referencePricePerQuintal; }
+
+    public BigDecimal getExpectedYieldMinQAcre() { return expectedYieldMinQAcre; }
+    public void setExpectedYieldMinQAcre(BigDecimal expectedYieldMinQAcre) { this.expectedYieldMinQAcre = expectedYieldMinQAcre; }
+
+    public BigDecimal getExpectedYieldMaxQAcre() { return expectedYieldMaxQAcre; }
+    public void setExpectedYieldMaxQAcre(BigDecimal expectedYieldMaxQAcre) { this.expectedYieldMaxQAcre = expectedYieldMaxQAcre; }
+
+    public BigDecimal getEstimatedCostPerAcre() { return estimatedCostPerAcre; }
+    public void setEstimatedCostPerAcre(BigDecimal estimatedCostPerAcre) { this.estimatedCostPerAcre = estimatedCostPerAcre; }
+
+    public String getEconomicSourceLabel() { return economicSourceLabel; }
+    public void setEconomicSourceLabel(String economicSourceLabel) { this.economicSourceLabel = economicSourceLabel; }
 }
