@@ -4,6 +4,7 @@ import { useAuth } from '../context/AuthContext';
 import { Tabs, type TabItem } from '../components/ui/Tabs';
 import { FarmContextBar } from '../components/schemes-insights/FarmContextBar';
 import { GovernmentSchemesTab } from '../components/schemes-insights/GovernmentSchemesTab';
+import { AgriculturalInsightsTab } from '../components/schemes-insights/AgriculturalInsightsTab';
 import { schemesInsightsService } from '../services/schemesInsightsService';
 import type {
   FarmContextState,
@@ -161,9 +162,7 @@ export const SchemesInsightsPage: React.FC = () => {
         {activeTab === 'schemes' ? (
           <GovernmentSchemesTab context={context} filterOptions={filterOptions} />
         ) : (
-          <div className="bg-white border border-emerald-900/10 rounded-3xl p-8 text-center text-sm text-surface-muted">
-            Loading Agricultural Insights &amp; Crop Rotation module...
-          </div>
+          <AgriculturalInsightsTab context={context} filterOptions={filterOptions} />
         )}
       </div>
     </div>
