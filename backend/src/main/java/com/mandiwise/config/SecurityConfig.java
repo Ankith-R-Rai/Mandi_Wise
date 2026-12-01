@@ -46,6 +46,7 @@ public class SecurityConfig {
                 .requestMatchers("/api/v1/commodities/**", "/api/v1/markets/**").permitAll()
                 .requestMatchers("/api/v1/recommendations/**", "/api/v1/transport/**").permitAll()
                 .requestMatchers("/api/v1/quality/**").permitAll()
+                .requestMatchers("/api/v1/schemes/**", "/api/v1/insights/**").permitAll()
                 .requestMatchers("/error").permitAll()
                 .anyRequest().authenticated()
             )
