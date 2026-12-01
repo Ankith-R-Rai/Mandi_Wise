@@ -7,6 +7,8 @@ import com.mandiwise.insight.service.InsightService;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.math.BigDecimal;
+
 @RestController
 @RequestMapping("/api/v1/insights")
 public class InsightController {
@@ -38,10 +40,12 @@ public class InsightController {
             @RequestParam(required = false) String district,
             @RequestParam(required = false) String soilType,
             @RequestParam(required = false) String irrigationType,
-            @RequestParam(required = false) String season) {
+            @RequestParam(required = false) String season,
+            @RequestParam(required = false) BigDecimal landAreaAcres,
+            @RequestParam(required = false, defaultValue = "COMPOSITE") String sortBy) {
 
         CropRotationResponseDto response = insightService.getCropRotationSuggestions(
-                previousCrop, district, soilType, irrigationType, season);
+                previousCrop, district, soilType, irrigationType, season, landAreaAcres, sortBy);
         return ResponseEntity.ok(ApiResponse.success("Crop rotation guidance retrieved successfully", response));
     }
 }

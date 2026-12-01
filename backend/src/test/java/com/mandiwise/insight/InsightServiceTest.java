@@ -2,6 +2,7 @@ package com.mandiwise.insight;
 
 import com.mandiwise.insight.dto.AgriculturalInsightDto;
 import com.mandiwise.insight.dto.CropRotationResponseDto;
+import com.mandiwise.insight.dto.DistrictWeatherSnapshotDto;
 import com.mandiwise.insight.dto.InsightsOverviewResponseDto;
 import com.mandiwise.insight.entity.AgriculturalInsight;
 import com.mandiwise.insight.entity.CropRotationRule;
@@ -9,6 +10,11 @@ import com.mandiwise.insight.entity.InsightCommodity;
 import com.mandiwise.insight.repository.AgriculturalInsightRepository;
 import com.mandiwise.insight.repository.CropRotationRuleRepository;
 import com.mandiwise.insight.service.InsightService;
+import com.mandiwise.insight.service.WeatherForecastService;
+import com.mandiwise.market.entity.Commodity;
+import com.mandiwise.market.entity.Market;
+import com.mandiwise.market.entity.MarketPrice;
+import com.mandiwise.market.repository.MarketPriceRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -16,11 +22,15 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
+import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.time.OffsetDateTime;
 import java.util.List;
 import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.lenient;
 import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
@@ -32,11 +42,32 @@ class InsightServiceTest {
     @Mock
     private CropRotationRuleRepository rotationRuleRepository;
 
+    @Mock
+    private WeatherForecastService weatherForecastService;
+
+    @Mock
+    private MarketPriceRepository marketPriceRepository;
+
     private InsightService insightService;
 
     @BeforeEach
     void setUp() {
-        insightService = new InsightService(insightRepository, rotationRuleRepository);
+        DistrictWeatherSnapshotDto defaultWeather = new DistrictWeatherSnapshotDto();
+        defaultWeather.setDistrict("Karnataka (Statewide)");
+        defaultWeather.setAvgTempMinC(18.0);
+        defaultWeather.setAvgTempMaxC(29.0);
+        defaultWeather.setTotalRain14dMm(25.0);
+        defaultWeather.setRainyDaysCount(2);
+        defaultWeather.setOutlookWindowLabel("Next 14 days (Live Forecast)");
+        defaultWeather.setLiveForecast(true);
+        defaultWeather.setSourceLabel("Open-Meteo Forecast API");
+        lenient().when(weatherForecastService.get14DayOutlook(any(), any())).thenReturn(defaultWeather);
+
+        insightService = new InsightService(
+                insightRepository,
+                rotationRuleRepository,
+                weatherForecastService,
+                marketPriceRepository);
     }
 
     @Test
@@ -236,5 +267,108 @@ class InsightServiceTest {
         assertThat(res.getInsights())
                 .extracting(AgriculturalInsightDto::getSlug)
                 .containsExactly("kolar-personalized", "state-personalized", "general-soil");
+    }
+
+    @Test
+    @DisplayName("Multi-factor crop rotation combines AGMARKNET live prices, 14-day weather fit, farm acres scaling, and sortBy=PROFIT")
+    void testMultiFactorProfitWeatherAndLiveAgmarknetSorting() {
+        CropRotationRule tomatoRule = new CropRotationRule();
+        tomatoRule.setId(UUID.randomUUID());
+        tomatoRule.setSlug("ragi-to-tomato");
+        tomatoRule.setPreviousCropNormalized("ragi");
+        tomatoRule.setPreviousCropFamily("Poaceae");
+        tomatoRule.setRecommendedNextCrop("Tomato");
+        tomatoRule.setRecommendedFamily("Solanaceae");
+        tomatoRule.setSuitableSoilTypes("RED_LOAM");
+        tomatoRule.setSuitableSeasons("RABI");
+        tomatoRule.setSuitableIrrigationTypes("DRIP");
+        tomatoRule.setPriorityRank(1);
+        tomatoRule.setAgronomicRationale("Low wilt pressure after Ragi");
+        tomatoRule.setSoilBenefitSummary("Friable soil");
+        tomatoRule.setCautionsAndLimitations("Needs drip irrigation");
+        tomatoRule.setSourceLabel("ICAR-IIHR");
+        tomatoRule.setLastVerifiedAt(OffsetDateTime.now().minusDays(2));
+        tomatoRule.setIdealTempMinC(BigDecimal.valueOf(18.0));
+        tomatoRule.setIdealTempMaxC(BigDecimal.valueOf(30.0));
+        tomatoRule.setIdealRain14dMinMm(BigDecimal.valueOf(5.0));
+        tomatoRule.setIdealRain14dMaxMm(BigDecimal.valueOf(65.0));
+        tomatoRule.setPriceBasisType("AGMARKNET_LIVE");
+        tomatoRule.setTrackedCommodityName("Tomato");
+        tomatoRule.setReferencePricePerQuintal(BigDecimal.valueOf(1800.0));
+        tomatoRule.setExpectedYieldMinQAcre(BigDecimal.valueOf(90.0));
+        tomatoRule.setExpectedYieldMaxQAcre(BigDecimal.valueOf(120.0));
+        tomatoRule.setEstimatedCostPerAcre(BigDecimal.valueOf(72000.0));
+        tomatoRule.setEconomicSourceLabel("Live AGMARKNET + UAS Bengaluru");
+
+        CropRotationRule groundnutRule = new CropRotationRule();
+        groundnutRule.setId(UUID.randomUUID());
+        groundnutRule.setSlug("ragi-to-groundnut");
+        groundnutRule.setPreviousCropNormalized("ragi");
+        groundnutRule.setPreviousCropFamily("Poaceae");
+        groundnutRule.setRecommendedNextCrop("Groundnut");
+        groundnutRule.setRecommendedFamily("Fabaceae");
+        groundnutRule.setSuitableSoilTypes("RED_LOAM");
+        groundnutRule.setSuitableSeasons("RABI");
+        groundnutRule.setSuitableIrrigationTypes("DRIP");
+        groundnutRule.setPriorityRank(2);
+        groundnutRule.setAgronomicRationale("Nitrogen fixation");
+        groundnutRule.setSoilBenefitSummary("Legume nodulation");
+        groundnutRule.setCautionsAndLimitations("Avoid waterlogging");
+        groundnutRule.setSourceLabel("UAS Bengaluru");
+        groundnutRule.setLastVerifiedAt(OffsetDateTime.now().minusDays(2));
+        groundnutRule.setIdealTempMinC(BigDecimal.valueOf(22.0));
+        groundnutRule.setIdealTempMaxC(BigDecimal.valueOf(33.0));
+        groundnutRule.setIdealRain14dMinMm(BigDecimal.valueOf(20.0));
+        groundnutRule.setIdealRain14dMaxMm(BigDecimal.valueOf(95.0));
+        groundnutRule.setPriceBasisType("GOVT_MSP");
+        groundnutRule.setReferencePricePerQuintal(BigDecimal.valueOf(7263.0));
+        groundnutRule.setExpectedYieldMinQAcre(BigDecimal.valueOf(3.5));
+        groundnutRule.setExpectedYieldMaxQAcre(BigDecimal.valueOf(5.5));
+        groundnutRule.setEstimatedCostPerAcre(BigDecimal.valueOf(21000.0));
+        groundnutRule.setEconomicSourceLabel("GoI CCEA MSP 2025-26");
+
+        DistrictWeatherSnapshotDto kolarWeather = new DistrictWeatherSnapshotDto();
+        kolarWeather.setDistrict("Kolar");
+        kolarWeather.setAvgTempMinC(18.5);
+        kolarWeather.setAvgTempMaxC(28.0);
+        kolarWeather.setTotalRain14dMm(12.0);
+        kolarWeather.setRainyDaysCount(1);
+        kolarWeather.setLiveForecast(true);
+        kolarWeather.setSourceLabel("Open-Meteo Forecast API");
+        when(weatherForecastService.get14DayOutlook("Kolar", "RABI")).thenReturn(kolarWeather);
+
+        Market kolarMarket = new Market();
+        kolarMarket.setDistrict("Kolar");
+        kolarMarket.setName("Kolar APMC");
+        Commodity tomato = new Commodity();
+        tomato.setName("Tomato");
+        MarketPrice mp = new MarketPrice();
+        mp.setCommodity(tomato);
+        mp.setMarket(kolarMarket);
+        mp.setObservationDate(LocalDate.now());
+        mp.setModalPrice(BigDecimal.valueOf(2500.00));
+        when(marketPriceRepository.findLatestPricesByCommodityName("Tomato")).thenReturn(List.of(mp));
+
+        when(rotationRuleRepository.findByPreviousCropNormalizedIgnoreCaseOrderByPriorityRankAsc("ragi"))
+                .thenReturn(List.of(tomatoRule, groundnutRule));
+
+        CropRotationResponseDto res = insightService.getCropRotationSuggestions(
+                "Ragi", "Kolar", "RED_LOAM", "DRIP", "RABI", BigDecimal.valueOf(2.0), "PROFIT");
+
+        assertThat(res.getWeatherSnapshot()).isNotNull();
+        assertThat(res.getWeatherSnapshot().getDistrict()).isEqualTo("Kolar");
+        assertThat(res.getSuggestions()).hasSize(2);
+        assertThat(res.getSuggestions().get(0).getRecommendedNextCrop()).isEqualTo("Tomato");
+        assertThat(res.getSuggestions().get(0).getEstimatedPricePerQuintal()).isEqualByComparingTo("2500.00");
+        // (2500 * 90) - 72000 = 153000/acre => 306000 for 2.0 acres
+        assertThat(res.getSuggestions().get(0).getEstimatedNetMinPerAcre()).isEqualByComparingTo("153000.00");
+        assertThat(res.getSuggestions().get(0).getEstimatedTotalNetMinForFarm()).isEqualByComparingTo("306000.00");
+        assertThat(res.getSuggestions().get(0).getCompositeScore()).isBetween(1, 100);
+        assertThat(res.getSuggestions().get(0).getWeatherScore()).isGreaterThan(res.getSuggestions().get(1).getWeatherScore());
+
+        // Unknown sortBy falls back cleanly to COMPOSITE without error
+        CropRotationResponseDto fallbackSort = insightService.getCropRotationSuggestions(
+                "Ragi", "Kolar", "RED_LOAM", "DRIP", "RABI", null, "UNKNOWN_SORT");
+        assertThat(fallbackSort.getSortBy()).isEqualTo("COMPOSITE");
     }
 }

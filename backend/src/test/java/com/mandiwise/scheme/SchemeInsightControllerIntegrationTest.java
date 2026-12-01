@@ -66,10 +66,20 @@ class SchemeInsightControllerIntegrationTest {
                 .andExpect(jsonPath("$.data.insights", not(empty())))
                 .andExpect(jsonPath("$.data.insights[0].sourceLabel").isNotEmpty());
 
-        mockMvc.perform(get("/api/v1/insights/crop-rotation").param("previousCrop", "Tomato"))
+        mockMvc.perform(get("/api/v1/insights/crop-rotation")
+                        .param("previousCrop", "Tomato")
+                        .param("district", "Kolar")
+                        .param("landAreaAcres", "2.5")
+                        .param("sortBy", "PROFIT"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.data.previousCropFamily").value("Solanaceae"))
+                .andExpect(jsonPath("$.data.weatherSnapshot.district").value("Kolar"))
                 .andExpect(jsonPath("$.data.suggestions", hasSize(greaterThanOrEqualTo(2))))
+                .andExpect(jsonPath("$.data.suggestions[0].compositeScore").isNumber())
+                .andExpect(jsonPath("$.data.suggestions[0].agronomyScore").isNumber())
+                .andExpect(jsonPath("$.data.suggestions[0].weatherScore").isNumber())
+                .andExpect(jsonPath("$.data.suggestions[0].profitScore").isNumber())
+                .andExpect(jsonPath("$.data.suggestions[0].economicSourceLabel").isNotEmpty())
                 .andExpect(jsonPath("$.data.missingContextWarnings", not(empty())));
     }
 

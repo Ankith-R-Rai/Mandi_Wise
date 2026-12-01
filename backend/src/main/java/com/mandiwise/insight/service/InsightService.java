@@ -6,9 +6,13 @@ import com.mandiwise.insight.entity.CropRotationRule;
 import com.mandiwise.insight.entity.InsightCommodity;
 import com.mandiwise.insight.repository.AgriculturalInsightRepository;
 import com.mandiwise.insight.repository.CropRotationRuleRepository;
+import com.mandiwise.market.entity.MarketPrice;
+import com.mandiwise.market.repository.MarketPriceRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.time.OffsetDateTime;
 import java.util.*;
 import java.util.stream.Collectors;
@@ -21,18 +25,24 @@ public class InsightService {
             "Agricultural insights summarize ICAR, UAS Bengaluru, and public extension advisories. Verify local field conditions with your nearest Raitha Samparka Kendra (RSK) before chemical or varietal adoption.";
 
     public static final String ROTATION_DISCLAIMER =
-            "Crop rotation guidance supports agronomic planning and is not a guaranteed yield or profit prediction. Final crop choice depends on local rainfall, soil test results, and water availability.";
+            "Next-crop recommendations combine agronomic rotation breaks, 14-day Open-Meteo/IMD weather outlooks, and historical MSP/AGMARKNET/DES benchmarks. Each figure is an indicative range and is not a guaranteed yield or profit prediction.";
 
     private static final int OUTDATED_DAYS = 365;
 
     private final AgriculturalInsightRepository insightRepository;
     private final CropRotationRuleRepository rotationRuleRepository;
+    private final WeatherForecastService weatherForecastService;
+    private final MarketPriceRepository marketPriceRepository;
 
     public InsightService(
             AgriculturalInsightRepository insightRepository,
-            CropRotationRuleRepository rotationRuleRepository) {
+            CropRotationRuleRepository rotationRuleRepository,
+            WeatherForecastService weatherForecastService,
+            MarketPriceRepository marketPriceRepository) {
         this.insightRepository = insightRepository;
         this.rotationRuleRepository = rotationRuleRepository;
+        this.weatherForecastService = weatherForecastService;
+        this.marketPriceRepository = marketPriceRepository;
     }
 
     public InsightsOverviewResponseDto getInsights(
@@ -118,15 +128,35 @@ public class InsightService {
             String soilType,
             String irrigationType,
             String season) {
+        return getCropRotationSuggestions(previousCrop, district, soilType, irrigationType, season, null, "COMPOSITE");
+    }
+
+    public CropRotationResponseDto getCropRotationSuggestions(
+            String previousCrop,
+            String district,
+            String soilType,
+            String irrigationType,
+            String season,
+            BigDecimal landAreaAcres,
+            String sortBy) {
 
         String cropInput = isNonBlank(previousCrop) ? previousCrop.trim() : "Tomato";
         String normalized = cropInput.toLowerCase();
+        String effectiveSort = normalizeSortBy(sortBy);
+        BigDecimal positiveAcres = (landAreaAcres != null && landAreaAcres.compareTo(BigDecimal.ZERO) > 0)
+                ? landAreaAcres.setScale(2, RoundingMode.HALF_UP)
+                : null;
 
         List<CropRotationRule> rules = rotationRuleRepository
                 .findByPreviousCropNormalizedIgnoreCaseOrderByPriorityRankAsc(normalized);
 
+        DistrictWeatherSnapshotDto weather = weatherForecastService.get14DayOutlook(district, season);
+
         CropRotationResponseDto response = new CropRotationResponseDto();
         response.setPreviousCrop(cropInput);
+        response.setSortBy(effectiveSort);
+        response.setLandAreaAcres(positiveAcres);
+        response.setWeatherSnapshot(weather);
         response.setAdvisoryDisclaimer(ROTATION_DISCLAIMER);
 
         List<String> warnings = new ArrayList<>();
@@ -139,11 +169,14 @@ public class InsightService {
         if (!isNonBlank(season)) {
             warnings.add("Season not provided — Kharif vs. Rabi timing alters pest pressure and curing windows.");
         }
+        if (!weather.isLiveForecast()) {
+            warnings.add("Live 14-day district forecast unavailable — using " + weather.getSourceLabel() + ".");
+        }
 
         if (rules.isEmpty()) {
             response.setPreviousCropFamily("Unknown / Unsupported");
             warnings.add("No verified Karnataka crop rotation rule found for '" + cropInput
-                    + "'. Supported crops: Tomato, Onion, Potato, Green Chilli, and Brinjal. Consult your nearest Raitha Samparka Kendra.");
+                    + "'. Supported crops: Tomato, Onion, Potato, Green Chilli, Brinjal, Ragi, and Maize. Consult your nearest Raitha Samparka Kendra.");
             response.setMissingContextWarnings(warnings);
             return response;
         }
@@ -151,12 +184,31 @@ public class InsightService {
         response.setPreviousCropFamily(rules.get(0).getPreviousCropFamily());
         response.setMissingContextWarnings(warnings);
 
-        List<CropRotationSuggestionDto> suggestions = rules.stream()
-                .map(rule -> scoreRule(rule, district, soilType, irrigationType, season))
-                .sorted(Comparator.comparingInt(CropRotationSuggestionDto::getSuitabilityScore).reversed())
+        List<ScoredCandidate> candidates = rules.stream()
+                .map(rule -> evaluateCandidate(rule, district, soilType, irrigationType, season, positiveAcres, weather))
                 .collect(Collectors.toList());
 
-        response.setSuggestions(suggestions);
+        normalizeProfitAndCompositeScores(candidates);
+
+        Comparator<ScoredCandidate> comparator = switch (effectiveSort) {
+            case "PROFIT" -> Comparator
+                    .comparing((ScoredCandidate c) -> c.netMidPerAcre)
+                    .reversed()
+                    .thenComparing(Comparator.comparingInt((ScoredCandidate c) -> c.dto.getCompositeScore()).reversed());
+            case "WEATHER_AND_FARM" -> Comparator
+                    .comparingInt((ScoredCandidate c) -> c.dto.getAgronomyScore() + c.dto.getWeatherScore())
+                    .reversed()
+                    .thenComparing(Comparator.comparingInt((ScoredCandidate c) -> c.dto.getCompositeScore()).reversed());
+            default -> Comparator
+                    .comparingInt((ScoredCandidate c) -> c.dto.getCompositeScore())
+                    .reversed()
+                    .thenComparing(Comparator.comparing((ScoredCandidate c) -> c.netMidPerAcre).reversed());
+        };
+
+        response.setSuggestions(candidates.stream()
+                .sorted(comparator)
+                .map(c -> c.dto)
+                .collect(Collectors.toList()));
         return response;
     }
 
@@ -205,57 +257,198 @@ public class InsightService {
         return dto;
     }
 
-    private CropRotationSuggestionDto scoreRule(
+    private ScoredCandidate evaluateCandidate(
             CropRotationRule rule,
             String district,
             String soilType,
             String irrigationType,
-            String season) {
+            String season,
+            BigDecimal landAreaAcres,
+            DistrictWeatherSnapshotDto weather) {
 
-        int score = Math.max(10, 50 - (rule.getPriorityRank() * 5));
+        int agronomyScore = Math.max(10, 22 - Math.max(0, rule.getPriorityRank() - 1) * 4);
         List<String> matched = new ArrayList<>();
 
         if (isNonBlank(soilType)) {
             if (isWildcard(rule.getSuitableSoilTypes()) || matchesTag(soilType, rule.getSuitableSoilTypes())) {
-                score += 20;
+                agronomyScore += 8;
                 matched.add("Soil: " + soilType.replace('_', ' '));
             } else {
-                score -= 15;
+                agronomyScore -= 8;
             }
         }
         if (isNonBlank(season)) {
             if (isWildcard(rule.getSuitableSeasons()) || matchesTag(season, rule.getSuitableSeasons())) {
-                score += 20;
+                agronomyScore += 6;
                 matched.add("Season: " + season.replace('_', ' '));
             } else {
-                score -= 15;
+                agronomyScore -= 6;
             }
         }
         if (isNonBlank(irrigationType)) {
             if (isWildcard(rule.getSuitableIrrigationTypes()) || matchesTag(irrigationType, rule.getSuitableIrrigationTypes())) {
-                score += 15;
+                agronomyScore += 4;
                 matched.add("Irrigation: " + irrigationType.replace('_', ' '));
             } else {
-                score -= 10;
+                agronomyScore -= 4;
             }
         }
         if (isNonBlank(district)) {
             matched.add("Region: " + district + " (Karnataka)");
         }
+        agronomyScore = Math.max(0, Math.min(40, agronomyScore));
+
+        WeatherEval weatherEval = evaluateWeatherFit(rule, weather);
+
+        ResolvedPrice resolvedPrice = resolvePricePerQuintal(rule, district);
+        BigDecimal yieldMin = rule.getExpectedYieldMinQAcre() != null ? rule.getExpectedYieldMinQAcre() : BigDecimal.ZERO;
+        BigDecimal yieldMax = rule.getExpectedYieldMaxQAcre() != null ? rule.getExpectedYieldMaxQAcre() : BigDecimal.ZERO;
+        BigDecimal cost = rule.getEstimatedCostPerAcre() != null ? rule.getEstimatedCostPerAcre() : BigDecimal.ZERO;
+
+        BigDecimal netMin = resolvedPrice.price.multiply(yieldMin).subtract(cost).setScale(2, RoundingMode.HALF_UP);
+        BigDecimal netMax = resolvedPrice.price.multiply(yieldMax).subtract(cost).setScale(2, RoundingMode.HALF_UP);
+        BigDecimal netMid = netMin.add(netMax).divide(BigDecimal.valueOf(2), 2, RoundingMode.HALF_UP);
 
         CropRotationSuggestionDto dto = new CropRotationSuggestionDto();
         dto.setSlug(rule.getSlug());
         dto.setRecommendedNextCrop(rule.getRecommendedNextCrop());
         dto.setRecommendedFamily(rule.getRecommendedFamily());
-        dto.setSuitabilityScore(Math.max(10, Math.min(100, score)));
+        dto.setAgronomyScore(agronomyScore);
+        dto.setWeatherScore(weatherEval.score);
+        dto.setWeatherFitSummary(weatherEval.summary);
+        dto.setPriceBasisType(resolvedPrice.basisType);
+        dto.setPriceBasisLabel(resolvedPrice.basisLabel);
+        dto.setEstimatedPricePerQuintal(resolvedPrice.price);
+        dto.setExpectedYieldMinQAcre(yieldMin);
+        dto.setExpectedYieldMaxQAcre(yieldMax);
+        dto.setEstimatedCostPerAcre(cost);
+        dto.setEstimatedNetMinPerAcre(netMin);
+        dto.setEstimatedNetMaxPerAcre(netMax);
+        if (landAreaAcres != null) {
+            dto.setEstimatedTotalNetMinForFarm(netMin.multiply(landAreaAcres).setScale(2, RoundingMode.HALF_UP));
+            dto.setEstimatedTotalNetMaxForFarm(netMax.multiply(landAreaAcres).setScale(2, RoundingMode.HALF_UP));
+        }
+        dto.setEconomicSourceLabel(rule.getEconomicSourceLabel() != null ? rule.getEconomicSourceLabel() : rule.getSourceLabel());
         dto.setMatchedConditions(matched);
         dto.setAgronomicRationale(rule.getAgronomicRationale());
         dto.setSoilBenefitSummary(rule.getSoilBenefitSummary());
         dto.setCautionsAndLimitations(rule.getCautionsAndLimitations());
         dto.setSourceLabel(rule.getSourceLabel());
         dto.setLastVerifiedAt(rule.getLastVerifiedAt());
-        return dto;
+
+        return new ScoredCandidate(dto, netMid);
     }
+
+    private void normalizeProfitAndCompositeScores(List<ScoredCandidate> candidates) {
+        if (candidates.isEmpty()) return;
+
+        BigDecimal minMid = candidates.stream().map(c -> c.netMidPerAcre).min(BigDecimal::compareTo).orElse(BigDecimal.ZERO);
+        BigDecimal maxMid = candidates.stream().map(c -> c.netMidPerAcre).max(BigDecimal::compareTo).orElse(BigDecimal.ZERO);
+        BigDecimal spread = maxMid.subtract(minMid);
+
+        for (ScoredCandidate c : candidates) {
+            int profitScore;
+            if (spread.compareTo(BigDecimal.ZERO) <= 0) {
+                profitScore = c.netMidPerAcre.compareTo(BigDecimal.ZERO) > 0 ? 22 : 12;
+            } else {
+                double ratio = c.netMidPerAcre.subtract(minMid).doubleValue() / spread.doubleValue();
+                profitScore = (int) Math.round(10 + (ratio * 20));
+            }
+            profitScore = Math.max(0, Math.min(30, profitScore));
+            int composite = Math.max(1, Math.min(100, c.dto.getAgronomyScore() + c.dto.getWeatherScore() + profitScore));
+            c.dto.setProfitScore(profitScore);
+            c.dto.setCompositeScore(composite);
+            c.dto.setSuitabilityScore(composite);
+        }
+    }
+
+    private WeatherEval evaluateWeatherFit(CropRotationRule rule, DistrictWeatherSnapshotDto weather) {
+        if (rule.getIdealTempMinC() == null || rule.getIdealTempMaxC() == null) {
+            return new WeatherEval(20, "General Karnataka climate compatibility.");
+        }
+
+        double midTemp = (weather.getAvgTempMinC() + weather.getAvgTempMaxC()) / 2.0;
+        double minT = rule.getIdealTempMinC().doubleValue();
+        double maxT = rule.getIdealTempMaxC().doubleValue();
+
+        double tempPenalty = 0.0;
+        if (midTemp < minT) tempPenalty = (minT - midTemp) * 3.0;
+        else if (midTemp > maxT) tempPenalty = (midTemp - maxT) * 3.0;
+        int tempScore = (int) Math.max(0, Math.round(16 - tempPenalty));
+
+        double rain = weather.getTotalRain14dMm();
+        double minR = rule.getIdealRain14dMinMm() != null ? rule.getIdealRain14dMinMm().doubleValue() : 0.0;
+        double maxR = rule.getIdealRain14dMaxMm() != null ? rule.getIdealRain14dMaxMm().doubleValue() : 150.0;
+
+        double rainPenalty = 0.0;
+        if (rain < minR) rainPenalty = (minR - rain) * 0.35;
+        else if (rain > maxR) rainPenalty = (rain - maxR) * 0.25;
+        int rainScore = (int) Math.max(0, Math.round(14 - rainPenalty));
+
+        int totalWeatherScore = Math.max(0, Math.min(30, tempScore + rainScore));
+        String summary;
+        if (tempPenalty == 0 && rainPenalty == 0) {
+            summary = String.format("Favorable 14-day window (%.1f-%.1f C, %.0f mm rain).",
+                    weather.getAvgTempMinC(), weather.getAvgTempMaxC(), rain);
+        } else if (rain < minR) {
+            summary = String.format("Low 14-day rain (%.0f mm vs %.0f+ mm ideal); supplemental irrigation advised.", rain, minR);
+        } else if (rain > maxR) {
+            summary = String.format("High 14-day rain (%.0f mm vs %.0f mm max); ensure raised beds/drainage.", rain, maxR);
+        } else {
+            summary = String.format("Moderate temp variance (avg %.1f C vs %.0f-%.0f C ideal).", midTemp, minT, maxT);
+        }
+
+        return new WeatherEval(totalWeatherScore, summary);
+    }
+
+    private ResolvedPrice resolvePricePerQuintal(CropRotationRule rule, String district) {
+        String basis = rule.getPriceBasisType() != null ? rule.getPriceBasisType() : "MARKET_LINKED_ESTIMATE";
+        BigDecimal fallbackRef = rule.getReferencePricePerQuintal() != null
+                ? rule.getReferencePricePerQuintal().setScale(2, RoundingMode.HALF_UP)
+                : BigDecimal.ZERO;
+
+        if ("AGMARKNET_LIVE".equalsIgnoreCase(basis) && isNonBlank(rule.getTrackedCommodityName())) {
+            List<MarketPrice> latest = marketPriceRepository.findLatestPricesByCommodityName(rule.getTrackedCommodityName());
+            if (latest != null && !latest.isEmpty()) {
+                Optional<MarketPrice> districtMatch = isNonBlank(district)
+                        ? latest.stream().filter(mp -> mp.getMarket() != null && district.trim().equalsIgnoreCase(mp.getMarket().getDistrict())).findFirst()
+                        : Optional.empty();
+                MarketPrice chosen = districtMatch.orElse(latest.get(0));
+                String marketTag = chosen.getMarket() != null ? chosen.getMarket().getName() : "Karnataka APMC";
+                return new ResolvedPrice("AGMARKNET_LIVE", "AGMARKNET Live (" + marketTag + ")", chosen.getModalPrice().setScale(2, RoundingMode.HALF_UP));
+            }
+            return new ResolvedPrice("AGMARKNET_LIVE", "APMC Reference Benchmark", fallbackRef);
+        }
+
+        if ("GOVT_MSP".equalsIgnoreCase(basis)) {
+            return new ResolvedPrice("GOVT_MSP", "GoI MSP (2025-26)", fallbackRef);
+        }
+
+        return new ResolvedPrice("MARKET_LINKED_ESTIMATE", "Market-Linked (No GoI MSP)", fallbackRef);
+    }
+
+    private String normalizeSortBy(String sortBy) {
+        if (!isNonBlank(sortBy)) return "COMPOSITE";
+        String upper = sortBy.trim().toUpperCase(Locale.ROOT);
+        if ("PROFIT".equals(upper) || "WEATHER_AND_FARM".equals(upper)) {
+            return upper;
+        }
+        return "COMPOSITE";
+    }
+
+    private static class ScoredCandidate {
+        final CropRotationSuggestionDto dto;
+        final BigDecimal netMidPerAcre;
+
+        ScoredCandidate(CropRotationSuggestionDto dto, BigDecimal netMidPerAcre) {
+            this.dto = dto;
+            this.netMidPerAcre = netMidPerAcre;
+        }
+    }
+
+    private record WeatherEval(int score, String summary) {}
+
+    private record ResolvedPrice(String basisType, String basisLabel, BigDecimal price) {}
 
     private boolean isWildcard(String value) {
         return value == null || value.isBlank() || "ALL".equalsIgnoreCase(value.trim());

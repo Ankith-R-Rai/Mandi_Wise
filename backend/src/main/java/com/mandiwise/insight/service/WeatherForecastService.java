@@ -28,7 +28,7 @@ public class WeatherForecastService {
     private static final String OPEN_METEO_URL =
             "https://api.open-meteo.com/v1/forecast?latitude={lat}&longitude={lon}"
                     + "&daily=temperature_2m_max,temperature_2m_min,precipitation_sum"
-                    + "&forecast_days=14&timezone=Asia%2FKolkata";
+                    + "&forecast_days=14&timezone=Asia/Kolkata";
 
     private final RestClient restClient;
     private final ObjectMapper objectMapper = new ObjectMapper();

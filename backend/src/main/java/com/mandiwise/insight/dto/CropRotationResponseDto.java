@@ -1,5 +1,6 @@
 package com.mandiwise.insight.dto;
 
+import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -7,6 +8,9 @@ public class CropRotationResponseDto {
 
     private String previousCrop;
     private String previousCropFamily;
+    private String sortBy;
+    private BigDecimal landAreaAcres;
+    private DistrictWeatherSnapshotDto weatherSnapshot;
     private List<CropRotationSuggestionDto> suggestions = new ArrayList<>();
     private List<String> missingContextWarnings = new ArrayList<>();
     private String advisoryDisclaimer;
@@ -18,6 +22,15 @@ public class CropRotationResponseDto {
 
     public String getPreviousCropFamily() { return previousCropFamily; }
     public void setPreviousCropFamily(String previousCropFamily) { this.previousCropFamily = previousCropFamily; }
+
+    public String getSortBy() { return sortBy; }
+    public void setSortBy(String sortBy) { this.sortBy = sortBy; }
+
+    public BigDecimal getLandAreaAcres() { return landAreaAcres; }
+    public void setLandAreaAcres(BigDecimal landAreaAcres) { this.landAreaAcres = landAreaAcres; }
+
+    public DistrictWeatherSnapshotDto getWeatherSnapshot() { return weatherSnapshot; }
+    public void setWeatherSnapshot(DistrictWeatherSnapshotDto weatherSnapshot) { this.weatherSnapshot = weatherSnapshot; }
 
     public List<CropRotationSuggestionDto> getSuggestions() { return suggestions; }
     public void setSuggestions(List<CropRotationSuggestionDto> suggestions) { this.suggestions = suggestions; }
