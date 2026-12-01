@@ -37,7 +37,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenAuth }) => {
     { label: 'AgriVision Quality', path: '/quality-assessment' },
     { label: 'Market Prices', path: '/market-prices' },
     { label: 'Price Trends', path: '/price-trends' },
-    { label: 'Net Earnings Axiom', path: '/net-earnings-axiom' },
+    { label: 'Schemes & Insights', path: '/schemes-insights' },
   ];
 
   const handleNavClick = (path: string) => {

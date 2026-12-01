@@ -6,7 +6,7 @@ import { LandingPage } from './pages/LandingPage';
 import { RecommendationsPage } from './pages/RecommendationsPage';
 import { MarketPricesPage } from './pages/MarketPricesPage';
 import { PriceTrendsPage } from './pages/PriceTrendsPage';
-import { NetEarningsAxiomPage } from './pages/NetEarningsAxiomPage';
+import { SchemesInsightsPage } from './pages/SchemesInsightsPage';
 import { CropQualityPage } from './pages/CropQualityPage';
 import { BuyerDiscoveryPage } from './pages/BuyerDiscoveryPage';
 import { AuthPage } from './pages/AuthPage';
@@ -55,7 +55,7 @@ function AppContent() {
           <Route path="/quality-assessment" element={<CropQualityPage />} />
           <Route path="/market-prices" element={<MarketPricesPage />} />
           <Route path="/price-trends" element={<PriceTrendsPage />} />
-          <Route path="/net-earnings-axiom" element={<NetEarningsAxiomPage />} />
+          <Route path="/schemes-insights" element={<SchemesInsightsPage />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </main>

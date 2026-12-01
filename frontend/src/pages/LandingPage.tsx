@@ -72,9 +72,9 @@ export const LandingPage: React.FC = () => {
                 size="lg"
                 variant="outline"
                 className="rounded-xl bg-white/80 backdrop-blur-md hover:bg-white border-forest-sage/50 text-surface-charcoal hover:text-forest shadow-sm"
-                onClick={() => navigate('/net-earnings-axiom')}
+                onClick={() => navigate('/schemes-insights')}
               >
-                Explore Net Earnings Axiom
+                Explore Schemes &amp; Insights
               </Button>
             </div>
 
