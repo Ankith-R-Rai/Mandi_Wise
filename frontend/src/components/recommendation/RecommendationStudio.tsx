@@ -1,6 +1,8 @@
 import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { useSearchParams } from 'react-router-dom';
+import { useAuth } from '../../context/AuthContext';
 import { recommendationService } from '../../services/recommendationService';
+import { schemesInsightsService } from '../../services/schemesInsightsService';
 import {
   DistrictOption,
   MandiCandidate,
@@ -15,12 +17,15 @@ import { CalculationAuditModal } from './CalculationAuditModal';
 import { Scale, AlertCircle, Info, ShieldCheck, CheckCircle2, Loader2, Sparkles } from 'lucide-react';
 
 export const RecommendationStudio: React.FC = () => {
+  const { isAuthenticated } = useAuth();
   const [searchParams] = useSearchParams();
   const urlCommodity = searchParams.get('commodity') || undefined;
   const urlGrade = searchParams.get('grade') || undefined;
+  const urlDistrict = searchParams.get('district') || undefined;
 
   const [districts, setDistricts] = useState<DistrictOption[]>([]);
   const [vehicles, setVehicles] = useState<VehicleOption[]>([]);
+  const [defaultOriginDistrict, setDefaultOriginDistrict] = useState<string>(urlDistrict || 'Bengaluru Urban');
   const [response, setResponse] = useState<RecommendationResponse | null>(null);
   const [isLoading, setIsLoading] = useState<boolean>(false);
   const [isInitializing, setIsInitializing] = useState<boolean>(true);
@@ -40,20 +45,29 @@ export const RecommendationStudio: React.FC = () => {
     async function initialize() {
       try {
         setIsInitializing(true);
-        const [districtsData, vehiclesData] = await Promise.all([
+        const [districtsData, vehiclesData, profileCtx] = await Promise.all([
           recommendationService.getDistricts(),
           recommendationService.getVehicles(),
+          !urlDistrict && isAuthenticated
+            ? schemesInsightsService.getProfileContext().catch(() => null)
+            : Promise.resolve(null),
         ]);
 
         if (isMounted) {
           setDistricts(districtsData);
           setVehicles(vehiclesData);
 
-          // Initial baseline calculation with optional URL params
+          const resolvedDistrict =
+            urlDistrict ||
+            (profileCtx?.hasFarmProfile && profileCtx.district ? profileCtx.district : null) ||
+            'Bengaluru Urban';
+          setDefaultOriginDistrict(resolvedDistrict);
+
+          // Initial baseline calculation with optional URL / farm context params
           const initialRes = await recommendationService.compareAndRecommend({
             commodityName: urlCommodity || 'Tomato',
             quantityKg: 1500,
-            originDistrict: 'Bengaluru Urban',
+            originDistrict: resolvedDistrict,
             grade: urlGrade,
           });
 
@@ -172,7 +186,7 @@ export const RecommendationStudio: React.FC = () => {
         districts={districts}
         vehicles={vehicles}
         isLoading={isLoading || isInitializing}
-        defaultDistrict="Bengaluru Urban"
+        defaultDistrict={defaultOriginDistrict}
         initialCommodity={urlCommodity}
         initialGrade={urlGrade}
         onSubmit={handleCalculate}

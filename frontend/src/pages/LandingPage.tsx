@@ -9,6 +9,7 @@ import {
   Camera,
   AlertTriangle,
 } from 'lucide-react';
+import { useAuth } from '../context/AuthContext';
 import { HeroBackground } from '../components/hero/HeroBackground';
 import { MarketPriceTicker } from '../components/hero/MarketPriceTicker';
 import { MarketPriceExplorer } from '../components/market/MarketPriceExplorer';
@@ -22,6 +23,7 @@ import { Tabs } from '../components/ui/Tabs';
 import { Skeleton } from '../components/ui/Skeleton';
 
 export const LandingPage: React.FC = () => {
+  const { isAuthenticated } = useAuth();
   const navigate = useNavigate();
   // State for Market Benchmark Table & Ticker Selection
   const [selectedTickerItem, setSelectedTickerItem] = useState<{ commodity: string; market: string } | null>(null);
@@ -76,6 +78,17 @@ export const LandingPage: React.FC = () => {
               >
                 Explore Schemes &amp; Insights
               </Button>
+
+              {isAuthenticated && (
+                <Button
+                  size="lg"
+                  variant="outline"
+                  className="rounded-xl bg-forest-lightSage/90 hover:bg-forest-lightSage border-forest-sage text-forest font-bold shadow-sm"
+                  onClick={() => navigate('/dashboard')}
+                >
+                  Open My Dashboard
+                </Button>
+              )}
             </div>
 
             {/* Trust Badge Indicators */}

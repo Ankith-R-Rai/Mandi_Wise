@@ -9,6 +9,7 @@ import { PriceTrendsPage } from './pages/PriceTrendsPage';
 import { SchemesInsightsPage } from './pages/SchemesInsightsPage';
 import { CropQualityPage } from './pages/CropQualityPage';
 import { BuyerDiscoveryPage } from './pages/BuyerDiscoveryPage';
+import { FarmerDashboardPage } from './pages/FarmerDashboardPage';
 import { AuthPage } from './pages/AuthPage';
 import { Footer } from './components/layout/Footer';
 import { Sprout } from 'lucide-react';
@@ -56,6 +57,7 @@ function AppContent() {
           <Route path="/market-prices" element={<MarketPricesPage />} />
           <Route path="/price-trends" element={<PriceTrendsPage />} />
           <Route path="/schemes-insights" element={<SchemesInsightsPage />} />
+          <Route path="/dashboard" element={<FarmerDashboardPage />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </main>

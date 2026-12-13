@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
-import { Menu, X, Sprout, Globe, LogIn, LogOut, User as UserIcon } from 'lucide-react';
+import { Menu, X, Sprout, Globe, LogIn, LogOut, User as UserIcon, LayoutDashboard } from 'lucide-react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { Button } from '../ui/Button';
 import { cn } from '../../utils/cn';
@@ -120,15 +120,22 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenAuth }) => {
               <span>{currentLang === 'EN' ? 'KN' : 'EN'}</span>
             </button>
 
-            {/* User Profile or Sign In CTA */}
+            {/* User Profile / Dashboard Pill or Sign In CTA */}
             {isAuthenticated && user ? (
-              <div className="flex items-center gap-2 bg-emerald-950/60 border border-emerald-400/35 rounded-full px-3 py-1 text-xs shadow-xs">
-                <div className="w-5 h-5 rounded-full bg-emerald-500/30 flex items-center justify-center text-emerald-300">
-                  <UserIcon className="w-3 h-3" />
-                </div>
-                <span className="font-semibold text-white/90 max-w-[100px] truncate">
-                  {user.fullName.split(' ')[0]}
-                </span>
+              <div className="flex items-center gap-1.5 bg-emerald-950/60 border border-emerald-400/35 rounded-full pl-2.5 pr-2 py-1 text-xs shadow-xs">
+                <button
+                  type="button"
+                  onClick={() => handleNavClick('/dashboard')}
+                  className="flex items-center gap-1.5 text-white/95 hover:text-emerald-300 transition-colors cursor-pointer"
+                  title="Open My Farmer Dashboard"
+                >
+                  <div className="w-5 h-5 rounded-full bg-emerald-500/30 flex items-center justify-center text-emerald-300">
+                    <LayoutDashboard className="w-3 h-3" />
+                  </div>
+                  <span className="font-semibold max-w-[100px] truncate">
+                    {user.fullName.split(' ')[0]}
+                  </span>
+                </button>
                 <button
                   type="button"
                   onClick={logout}
@@ -202,10 +209,14 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenAuth }) => {
               <div className="pt-2 flex flex-col gap-2">
                 {isAuthenticated && user ? (
                   <div className="flex items-center justify-between p-3 bg-black/30 rounded-xl border border-white/10 text-xs text-white">
-                    <div className="flex items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() => handleNavClick('/dashboard')}
+                      className="flex items-center gap-2 text-left hover:text-emerald-300 cursor-pointer"
+                    >
                       <UserIcon className="w-4 h-4 text-emerald-400" />
-                      <span>{user.fullName}</span>
-                    </div>
+                      <span className="font-semibold">{user.fullName} (Dashboard)</span>
+                    </button>
                     <button
                       type="button"
                       onClick={logout}

@@ -11,6 +11,8 @@ import { RouteBuyerCard } from '../components/buyer/RouteBuyerCard';
 import { BuyerFiltersToolbar } from '../components/buyer/BuyerFiltersToolbar';
 import { DealAuditModal } from '../components/buyer/DealAuditModal';
 import { buyerService } from '../services/buyerService';
+import { schemesInsightsService } from '../services/schemesInsightsService';
+import { useAuth } from '../context/AuthContext';
 import type {
   Buyer,
   BuyerFilterOptions,
@@ -18,7 +20,9 @@ import type {
 } from '../types/buyer';
 
 export const BuyerDiscoveryPage: React.FC = () => {
+  const { isAuthenticated } = useAuth();
   const [searchParams] = useSearchParams();
+  const hasExplicitOrigin = Boolean(searchParams.get('origin'));
 
   // Route & filter state (initialized from query params if available)
   const [originDistrict, setOriginDistrict] = useState<string>(
@@ -51,10 +55,20 @@ export const BuyerDiscoveryPage: React.FC = () => {
   const [loading, setLoading] = useState<boolean>(true);
   const [auditBuyer, setAuditBuyer] = useState<Buyer | null>(null);
 
-  // Fetch filter options once
+  // Fetch filter options once and prefill origin from saved farmer profile if omitted in URL
   useEffect(() => {
     buyerService.getFilterOptions().then(setFilterOptions);
-  }, []);
+    if (!hasExplicitOrigin && isAuthenticated) {
+      schemesInsightsService
+        .getProfileContext()
+        .then((ctx) => {
+          if (ctx.hasFarmProfile && ctx.district) {
+            setOriginDistrict(ctx.district);
+          }
+        })
+        .catch(() => {});
+    }
+  }, [hasExplicitOrigin, isAuthenticated]);
 
   // Fetch route buyers whenever route or core parameters change
   useEffect(() => {

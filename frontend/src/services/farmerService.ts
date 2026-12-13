@@ -28,4 +28,8 @@ export const farmerService = {
     const response = await apiClient.post<ApiResponse<Farm>>('/farmers/farms', request);
     return response.data.data;
   },
+
+  async deleteFarm(farmId: string): Promise<void> {
+    await apiClient.delete(`/farmers/farms/${farmId}`);
+  },
 };
