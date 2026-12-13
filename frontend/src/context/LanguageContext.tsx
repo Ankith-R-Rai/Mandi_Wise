@@ -1,75 +1,42 @@
-import React, { createContext, useContext, useEffect, useState, useCallback } from 'react';
+import React, { createContext, useContext, useEffect, useState, useCallback, useRef } from 'react';
+import { EN_TO_KN, translateToKannada } from '../data/kannadaDictionary';
 
 export type AppLanguage = 'EN' | 'KN';
 
-const TRANSLATIONS: Record<string, { EN: string; KN: string }> = {
-  // Navigation
-  'nav.recommendations': { EN: 'Recommendations', KN: 'ಶಿಫಾರಸುಗಳು' },
-  'nav.buyers': { EN: 'En-Route Buyers', KN: 'ಮಾರ್ಗಮಧ್ಯೆ ಖರೀದಿದಾರರು' },
-  'nav.quality': { EN: 'AgriVision Quality', KN: 'ಅಗ್ರಿವಿಷನ್ ಗುಣಮಟ್ಟ' },
-  'nav.marketPrices': { EN: 'Market Prices', KN: 'ಮಾರುಕಟ್ಟೆ ಬೆಲೆಗಳು' },
-  'nav.priceTrends': { EN: 'Price Trends', KN: 'ಬೆಲೆ ಪ್ರವೃತ್ತಿಗಳು' },
-  'nav.schemesInsights': { EN: 'Schemes & Insights', KN: 'ಯೋಜನೆಗಳು ಮತ್ತು ಮಾಹಿತಿ' },
-  'nav.dashboard': { EN: 'Dashboard', KN: 'ಡ್ಯಾಶ್‌ಬೋರ್ಡ್' },
-  'nav.admin': { EN: 'Admin', KN: 'ನಿರ್ವಹಣೆ' },
-  'nav.adminConsole': { EN: 'Admin Console', KN: 'ನಿರ್ವಹಣಾ ಕನ್ಸೋಲ್' },
-  'nav.signIn': { EN: 'Sign In', KN: 'ಸೈನ್ ಇನ್' },
-  'nav.signOut': { EN: 'Sign Out', KN: 'ಸೈನ್ ಔಟ್' },
-  'nav.signInFull': { EN: 'Sign In to MandiWise', KN: 'ಮಂಡಿವೈಸ್‌ಗೆ ಸೈನ್ ಇನ್ ಮಾಡಿ' },
-  'nav.loading': { EN: 'Loading MandiWise...', KN: 'ಮಂಡಿವೈಸ್ ಲೋಡ್ ಆಗುತ್ತಿದೆ...' },
+const KEY_TRANSLATIONS: Record<string, { EN: string; KN: string }> = {
+  'nav.recommendations': { EN: 'Recommendations', KN: EN_TO_KN['Recommendations'] },
+  'nav.buyers': { EN: 'En-Route Buyers', KN: EN_TO_KN['En-Route Buyers'] },
+  'nav.quality': { EN: 'AgriVision Quality', KN: EN_TO_KN['AgriVision Quality'] },
+  'nav.marketPrices': { EN: 'Market Prices', KN: EN_TO_KN['Market Prices'] },
+  'nav.priceTrends': { EN: 'Price Trends', KN: EN_TO_KN['Price Trends'] },
+  'nav.schemesInsights': { EN: 'Schemes & Insights', KN: EN_TO_KN['Schemes & Insights'] },
+  'nav.dashboard': { EN: 'Dashboard', KN: EN_TO_KN['Dashboard'] },
+  'nav.admin': { EN: 'Admin', KN: EN_TO_KN['Admin'] },
+  'nav.adminConsole': { EN: 'Admin Console', KN: EN_TO_KN['Admin Console'] },
+  'nav.signIn': { EN: 'Sign In', KN: EN_TO_KN['Sign In'] },
+  'nav.signOut': { EN: 'Sign Out', KN: EN_TO_KN['Sign Out'] },
+  'nav.signInFull': { EN: 'Sign In to MandiWise', KN: EN_TO_KN['Sign In to MandiWise'] },
+  'nav.loading': { EN: 'Loading MandiWise...', KN: EN_TO_KN['Loading MandiWise...'] },
 
-  // Market Prices Page & Explorer
-  'market.badge': { EN: 'Real-Time Market Intelligence', KN: 'ನೈಜ-ಸಮಯದ ಮಾರುಕಟ್ಟೆ ಮಾಹಿತಿ' },
-  'market.title': { EN: 'Karnataka APMC Mandi Market Prices', KN: 'ಕರ್ನಾಟಕ ಎಪಿಎಂಸಿ ಮಂಡಿ ಮಾರುಕಟ್ಟೆ ಬೆಲೆಗಳು' },
+  'market.badge': { EN: 'Real-Time Market Intelligence', KN: EN_TO_KN['Real-Time Market Intelligence'] },
+  'market.title': { EN: 'Karnataka APMC Mandi Market Prices', KN: EN_TO_KN['Karnataka APMC Mandi Market Prices'] },
   'market.subtitle': {
     EN: 'Official modal prices, min-max spreads, and 3-tier freshness verification across Karnataka agricultural markets.',
-    KN: 'ಕರ್ನಾಟಕ ಕೃಷಿ ಮಾರುಕಟ್ಟೆಗಳಲ್ಲಿನ ಅಧಿಕೃತ ಮಾದರಿ ಬೆಲೆಗಳು, ಕನಿಷ್ಠ-ಗರಿಷ್ಠ ದರಗಳು ಮತ್ತು 3-ಹಂತದ ತಾಜಾತನ ಪರಿಶೀಲನೆ.',
+    KN: EN_TO_KN['Official modal prices, min-max spreads, and 3-tier freshness verification across Karnataka agricultural markets.'],
   },
-  'market.sourceBadge': { EN: 'Official AGMARKNET & data.gov.in Feeds', KN: 'ಅಧಿಕೃತ AGMARKNET ಮತ್ತು data.gov.in ದರಗಳು' },
-  'market.apmcMarkets': { EN: 'APMC Markets', KN: 'ಎಪಿಎಂಸಿ ಮಾರುಕಟ್ಟೆಗಳು' },
-  'market.active': { EN: 'Active', KN: 'ಸಕ್ರಿಯ' },
-  'market.commodities': { EN: 'Commodities', KN: 'ಬೆಳೆಗಳು' },
-  'market.crops': { EN: 'Crops', KN: 'ಬೆಳೆ ವಿಧಗಳು' },
-  'market.latestFeed': { EN: 'Latest Feed', KN: 'ಇತ್ತೀಚಿನ ದರ ದಿನಾಂಕ' },
-  'market.all': { EN: 'All', KN: 'ಎಲ್ಲಾ' },
-  'market.reset': { EN: 'Reset', KN: 'ಮರುಹೊಂದಿಸಿ' },
+  'market.sourceBadge': { EN: 'Official AGMARKNET & data.gov.in Feeds', KN: EN_TO_KN['Official AGMARKNET & data.gov.in Feeds'] },
+  'market.apmcMarkets': { EN: 'APMC Markets', KN: EN_TO_KN['APMC Markets'] },
+  'market.active': { EN: 'Active', KN: EN_TO_KN['Active'] },
+  'market.commodities': { EN: 'Commodities', KN: EN_TO_KN['Commodities'] },
+  'market.crops': { EN: 'Crops', KN: EN_TO_KN['Crops'] },
+  'market.latestFeed': { EN: 'Latest Feed', KN: EN_TO_KN['Latest Feed'] },
+  'market.all': { EN: 'All', KN: EN_TO_KN['All'] },
+  'market.reset': { EN: 'Reset', KN: EN_TO_KN['Reset'] },
 
-  // Price Trends Page
-  'trends.badge': { EN: 'Historical Analytics & Seasonality', KN: 'ಐತಿಹಾಸಿಕ ವಿಶ್ಲೇಷಣೆ ಮತ್ತು ಋತುಮಾನ' },
-  'trends.title': { EN: 'APMC Commodity Price Trends', KN: 'ಎಪಿಎಂಸಿ ಬೆಳೆ ಬೆಲೆ ಪ್ರವೃತ್ತಿಗಳು' },
-  'trends.subtitle': {
-    EN: 'Track multi-week modal price trajectories, min-max spreads, and volatility across Karnataka mandis.',
-    KN: 'ಕರ್ನಾಟಕ ಮಂಡಿಗಳಲ್ಲಿ ವಾರಗಳ ಮಾದರಿ ಬೆಲೆ ಚಲನೆ, ಕನಿಷ್ಠ-ಗರಿಷ್ಠ ವ್ಯತ್ಯಾಸ ಮತ್ತು ಏರಿಳಿತಗಳನ್ನು ಗಮನಿಸಿ.',
-  },
-
-  // Recommendations Page
-  'rec.title': { EN: 'Smart Mandi Recommendations', KN: 'ಸ್ಮಾರ್ಟ್ ಮಂಡಿ ಶಿಫಾರಸುಗಳು' },
-  'rec.subtitle': {
-    EN: 'Compare net take-home earnings across nearby Karnataka APMCs after transport, commission, and unloading costs.',
-    KN: 'ಸಾಗಣೆ, ಕಮಿಷನ್ ಮತ್ತು ಇಳಿಸುವ ವೆಚ್ಚದ ನಂತರ ಹತ್ತಿರದ ಕರ್ನಾಟಕ ಎಪಿಎಂಸಿಗಳ ನಿವ್ವಳ ಆದಾಯವನ್ನು ಹೋಲಿಸಿ.',
-  },
-
-  // Buyers Page
-  'buyers.title': { EN: 'En-Route Direct Buyers', KN: 'ಮಾರ್ಗಮಧ್ಯೆ ನೇರ ಖರೀದಿದಾರರು' },
-  'buyers.subtitle': {
-    EN: 'Split-sale logistics along highway corridors: sell a realistic portion to verified buyers and the remainder at your top APMC.',
-    KN: 'ಹೆದ್ದಾರಿ ಮಾರ್ಗಗಳಲ್ಲಿ ವಿಭಜಿತ ಮಾರಾಟ: ಪರಿಶೀಲಿತ ಖರೀದಿದಾರರಿಗೆ ಒಂದು ಭಾಗ ಮತ್ತು ಉಳಿದದ್ದನ್ನು ಉತ್ತಮ ಎಪಿಎಂಸಿಯಲ್ಲಿ ಮಾರಾಟ ಮಾಡಿ.',
-  },
-
-  // Crop Quality Page
-  'quality.title': { EN: 'AgriVision Crop Quality Assessment', KN: 'ಅಗ್ರಿವಿಷನ್ ಬೆಳೆ ಗುಣಮಟ್ಟ ಪರಿಶೀಲನೆ' },
-
-  // Schemes & Insights Page
-  'schemes.title': { EN: 'Government Schemes & Agronomy Insights', KN: 'ಸರ್ಕಾರಿ ಯೋಜನೆಗಳು ಮತ್ತು ಕೃಷಿ ಮಾಹಿತಿ' },
-
-  // Farmer Dashboard Page
-  'dash.title': { EN: 'Farmer Intelligence Dashboard', KN: 'ರೈತ ಮಾಹಿತಿ ಡ್ಯಾಶ್‌ಬೋರ್ಡ್' },
-
-  // Admin Page
-  'admin.badge': { EN: 'PLATFORM ADMINISTRATION', KN: 'ವೇದಿಕೆ ನಿರ್ವಹಣೆ' },
-  'admin.title': { EN: 'Ingestion, Markets & Data Governance', KN: 'ದತ್ತಾಂಶ ಸಂಗ್ರಹ, ಮಾರುಕಟ್ಟೆ ಮತ್ತು ನಿರ್ವಹಣೆ' },
-  'admin.syncBtn': { EN: 'Run Canonical Data Sync', KN: 'ದತ್ತಾಂಶ ಸಿಂಕ್ ಚಾಲನೆ ಮಾಡಿ' },
-  'admin.syncingBtn': { EN: 'Syncing Market Data...', KN: 'ಮಾರುಕಟ್ಟೆ ದತ್ತಾಂಶ ಸಿಂಕ್ ಆಗುತ್ತಿದೆ...' },
+  'admin.badge': { EN: 'PLATFORM ADMINISTRATION', KN: EN_TO_KN['PLATFORM ADMINISTRATION'] },
+  'admin.title': { EN: 'Ingestion, Markets & Data Governance', KN: EN_TO_KN['Ingestion, Markets & Data Governance'] },
+  'admin.syncBtn': { EN: 'Run Canonical Data Sync', KN: EN_TO_KN['Run Canonical Data Sync'] },
+  'admin.syncingBtn': { EN: 'Syncing Market Data...', KN: EN_TO_KN['Syncing Market Data...'] },
 };
 
 interface LanguageContextType {
@@ -82,6 +49,7 @@ interface LanguageContextType {
 const LanguageContext = createContext<LanguageContextType | undefined>(undefined);
 
 const STORAGE_KEY = 'mandiwise_lang';
+const SKIP_TAGS = new Set(['SCRIPT', 'STYLE', 'CODE', 'PRE', 'TEXTAREA']);
 
 export const LanguageProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [lang, setLangState] = useState<AppLanguage>(() => {
@@ -89,7 +57,69 @@ export const LanguageProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     return saved === 'KN' ? 'KN' : 'EN';
   });
 
-  // Apply lang attribute and Kannada font support on <html>
+  const originalTextMap = useRef(new WeakMap<Text, string>());
+  const translatedNodes = useRef(new Set<Text>());
+  const originalAttrMap = useRef(new WeakMap<Element, { placeholder?: string }>());
+  const translatedAttrs = useRef(new Set<Element>());
+
+  const restoreEnglish = useCallback(() => {
+    translatedNodes.current.forEach((node) => {
+      const orig = originalTextMap.current.get(node);
+      if (orig !== undefined && node.isConnected) {
+        node.nodeValue = orig;
+      }
+    });
+    translatedNodes.current.clear();
+
+    translatedAttrs.current.forEach((el) => {
+      const orig = originalAttrMap.current.get(el);
+      if (orig?.placeholder !== undefined && el.isConnected) {
+        el.setAttribute('placeholder', orig.placeholder);
+      }
+    });
+    translatedAttrs.current.clear();
+  }, []);
+
+  const applyKannadaToSubtree = useCallback((root: Node) => {
+    const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+    let current = walker.nextNode();
+    while (current) {
+      const textNode = current as Text;
+      const parent = textNode.parentElement;
+      if (parent && !SKIP_TAGS.has(parent.tagName)) {
+        const raw = textNode.nodeValue || '';
+        const sourceText = originalTextMap.current.get(textNode) ?? raw;
+        const kn = translateToKannada(sourceText);
+        if (kn && kn !== sourceText.trim()) {
+          if (!originalTextMap.current.has(textNode)) {
+            originalTextMap.current.set(textNode, raw);
+          }
+          const leading = raw.match(/^\s*/)?.[0] || '';
+          const trailing = raw.match(/\s*$/)?.[0] || '';
+          textNode.nodeValue = `${leading}${kn}${trailing}`;
+          translatedNodes.current.add(textNode);
+        }
+      }
+      current = walker.nextNode();
+    }
+
+    if (root instanceof Element) {
+      const inputs = root.querySelectorAll('input[placeholder], textarea[placeholder]');
+      inputs.forEach((el) => {
+        const currentPh = el.getAttribute('placeholder') || '';
+        const origPh = originalAttrMap.current.get(el)?.placeholder ?? currentPh;
+        const knPh = translateToKannada(origPh);
+        if (knPh && knPh !== origPh.trim()) {
+          if (!originalAttrMap.current.has(el)) {
+            originalAttrMap.current.set(el, { placeholder: currentPh });
+          }
+          el.setAttribute('placeholder', knPh);
+          translatedAttrs.current.add(el);
+        }
+      });
+    }
+  }, []);
+
   useEffect(() => {
     document.documentElement.lang = lang === 'KN' ? 'kn' : 'en';
     if (lang === 'KN') {
@@ -97,7 +127,58 @@ export const LanguageProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     } else {
       document.documentElement.classList.remove('lang-kn');
     }
-  }, [lang]);
+
+    if (lang === 'EN') {
+      restoreEnglish();
+      return;
+    }
+
+    let isApplying = false;
+    const runTranslation = () => {
+      if (isApplying) return;
+      isApplying = true;
+      try {
+        applyKannadaToSubtree(document.body);
+      } finally {
+        isApplying = false;
+      }
+    };
+
+    runTranslation();
+
+    const observer = new MutationObserver((mutations) => {
+      if (isApplying) return;
+      isApplying = true;
+      try {
+        for (const m of mutations) {
+          if (m.type === 'childList') {
+            m.addedNodes.forEach((node) => applyKannadaToSubtree(node));
+          } else if (m.type === 'characterData' && m.target instanceof Text) {
+            const parent = m.target.parentElement;
+            if (parent && !SKIP_TAGS.has(parent.tagName)) {
+              const raw = m.target.nodeValue || '';
+              const kn = translateToKannada(raw);
+              if (kn && kn !== raw.trim()) {
+                originalTextMap.current.set(m.target, raw);
+                m.target.nodeValue = kn;
+                translatedNodes.current.add(m.target);
+              }
+            }
+          }
+        }
+      } finally {
+        isApplying = false;
+      }
+    });
+
+    observer.observe(document.body, {
+      childList: true,
+      subtree: true,
+      characterData: true,
+    });
+
+    return () => observer.disconnect();
+  }, [lang, applyKannadaToSubtree, restoreEnglish]);
 
   const setLang = useCallback((next: AppLanguage) => {
     setLangState(next);
@@ -114,7 +195,7 @@ export const LanguageProvider: React.FC<{ children: React.ReactNode }> = ({ chil
 
   const t = useCallback(
     (key: string, fallback?: string): string => {
-      const entry = TRANSLATIONS[key];
+      const entry = KEY_TRANSLATIONS[key];
       if (!entry) {
         return fallback ?? key;
       }

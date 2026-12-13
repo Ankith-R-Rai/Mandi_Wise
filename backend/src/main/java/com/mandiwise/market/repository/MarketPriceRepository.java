@@ -1,6 +1,8 @@
 package com.mandiwise.market.repository;
 
 import com.mandiwise.market.entity.MarketPrice;
+import org.springframework.data.jpa.domain.Specification;
+import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import org.springframework.data.jpa.repository.Query;
@@ -14,6 +16,10 @@ import java.util.UUID;
 
 @Repository
 public interface MarketPriceRepository extends JpaRepository<MarketPrice, UUID>, JpaSpecificationExecutor<MarketPrice> {
+
+    @Override
+    @EntityGraph(attributePaths = {"commodity", "market", "dataSource"})
+    List<MarketPrice> findAll(Specification<MarketPrice> spec);
 
     List<MarketPrice> findByCommodityIdAndMarketId(UUID commodityId, UUID marketId);
 

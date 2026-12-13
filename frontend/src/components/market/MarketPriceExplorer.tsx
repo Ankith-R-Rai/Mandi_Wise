@@ -143,7 +143,7 @@ export const MarketPriceExplorer: React.FC<MarketPriceExplorerProps> = ({
           <div>
             <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-forest-lightSage text-forest font-semibold text-xs mb-3 border border-forest-sage/40">
               <Building2 className="w-3.5 h-3.5 text-forest" />
-              <span>Phase 5: Canonical Market Intelligence</span>
+              <span>Live &amp; Canonical Market Intelligence</span>
             </div>
             <h2 className="text-2xl sm:text-3xl font-bold text-surface-darkCharcoal tracking-tight">
               Karnataka APMC Market Explorer
