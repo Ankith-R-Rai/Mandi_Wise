@@ -84,7 +84,7 @@ public class AdminService {
         dto.setActiveMarketsCount(markets.stream().filter(Market::isActive).count());
         dto.setTotalCommoditiesCount(commodities.size());
         dto.setActiveCommoditiesCount(commodities.stream().filter(Commodity::isActive).count());
-        dto.setRecentBatches(batchRepository.findTop10ByOrderByStartedAtDesc().stream()
+        dto.setRecentBatches(batchRepository.findTop20ByOrderByStartedAtDesc().stream()
                 .map(this::toBatchDto)
                 .collect(Collectors.toList()));
         dto.setRecentAuditLogs(auditLogRepository.findTop20ByOrderByCreatedAtDesc().stream()
@@ -95,26 +95,30 @@ public class AdminService {
 
     @Transactional
     public int triggerCanonicalSync(String actorEmail) {
-        int processed = canonicalDataSeeder.seedCanonicalData();
+        IngestionBatch batch = canonicalDataSeeder.seedCanonicalDataBatch();
         canonicalDataSeeder.ensureMarketCoordinates();
-        recordAudit(actorEmail, "INGESTION_SYNC", "INGESTION_BATCH", "canonical",
-                "Executed manual canonical market data sync (" + processed + " records synchronized).");
+        int processed = batch != null ? batch.getRecordsProcessed() : 0;
+        recordAudit(actorEmail, "INGESTION_SYNC", "INGESTION_BATCH",
+                batch != null && batch.getId() != null ? batch.getId().toString() : "canonical",
+                "Executed manual canonical market data sync (" + processed + " records processed).");
         return processed;
     }
 
     @Transactional(readOnly = true)
-    public List<Market> getAllMarkets() {
-        return marketRepository.findAll(Sort.by(Sort.Direction.ASC, "name"));
+    public List<AdminMarketDto> getAllMarkets() {
+        return marketRepository.findAll(Sort.by(Sort.Direction.ASC, "name")).stream()
+                .map(this::toMarketDto)
+                .collect(Collectors.toList());
     }
 
     @Transactional
-    public Market createMarket(AdminMarketRequest req, String actorEmail) {
+    public AdminMarketDto createMarket(AdminMarketRequest req, String actorEmail) {
         String name = req.getName().trim();
         String normalized = normalizeKey(name);
         String district = req.getDistrict().trim();
         String state = (req.getState() != null && !req.getState().isBlank()) ? req.getState().trim() : "Karnataka";
 
-        if (marketRepository.findByNormalizedNameAndDistrictAndState(normalized, district, state).isPresent()) {
+        if (marketRepository.findByNormalizedNameAndDistrictIgnoreCaseAndStateIgnoreCase(normalized, district, state).isPresent()) {
             throw new IllegalStateException("Market '" + name + "' already exists in " + district + ", " + state);
         }
 
@@ -127,27 +131,29 @@ public class AdminService {
         Market saved = marketRepository.save(market);
         recordAudit(actorEmail, "CREATE_MARKET", "MARKET", saved.getId().toString(),
                 "Created APMC market '" + saved.getName() + "' (" + saved.getDistrict() + ")");
-        return saved;
+        return toMarketDto(saved);
     }
 
     @Transactional
-    public Market toggleMarketStatus(UUID id, String actorEmail) {
+    public AdminMarketDto toggleMarketStatus(UUID id, String actorEmail) {
         Market market = marketRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Market not found with id: " + id));
         market.setActive(!market.isActive());
         Market saved = marketRepository.save(market);
         recordAudit(actorEmail, "TOGGLE_MARKET", "MARKET", saved.getId().toString(),
                 (saved.isActive() ? "Activated" : "Deactivated") + " market '" + saved.getName() + "'");
-        return saved;
+        return toMarketDto(saved);
     }
 
     @Transactional(readOnly = true)
-    public List<Commodity> getAllCommodities() {
-        return commodityRepository.findAll(Sort.by(Sort.Direction.ASC, "name"));
+    public List<AdminCommodityDto> getAllCommodities() {
+        return commodityRepository.findAll(Sort.by(Sort.Direction.ASC, "name")).stream()
+                .map(this::toCommodityDto)
+                .collect(Collectors.toList());
     }
 
     @Transactional
-    public Commodity createCommodity(AdminCommodityRequest req, String actorEmail) {
+    public AdminCommodityDto createCommodity(AdminCommodityRequest req, String actorEmail) {
         String name = req.getName().trim();
         String normalized = normalizeKey(name);
 
@@ -169,18 +175,30 @@ public class AdminService {
         Commodity saved = commodityRepository.save(commodity);
         recordAudit(actorEmail, "CREATE_COMMODITY", "COMMODITY", saved.getId().toString(),
                 "Created commodity '" + saved.getName() + "' (" + saved.getStandardUnit() + ")");
-        return saved;
+        return toCommodityDto(saved);
     }
 
     @Transactional
-    public Commodity toggleCommodityStatus(UUID id, String actorEmail) {
+    public AdminCommodityDto toggleCommodityStatus(UUID id, String actorEmail) {
         Commodity commodity = commodityRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Commodity not found with id: " + id));
         commodity.setActive(!commodity.isActive());
         Commodity saved = commodityRepository.save(commodity);
         recordAudit(actorEmail, "TOGGLE_COMMODITY", "COMMODITY", saved.getId().toString(),
                 (saved.isActive() ? "Activated" : "Deactivated") + " commodity '" + saved.getName() + "'");
-        return saved;
+        return toCommodityDto(saved);
+    }
+
+    private AdminMarketDto toMarketDto(Market m) {
+        return new AdminMarketDto(
+                m.getId(), m.getName(), m.getNormalizedName(), m.getDistrict(),
+                m.getState(), m.getLatitude(), m.getLongitude(), m.getAddress(), m.isActive());
+    }
+
+    private AdminCommodityDto toCommodityDto(Commodity c) {
+        return new AdminCommodityDto(
+                c.getId(), c.getName(), c.getNormalizedName(), c.getKannadaName(),
+                c.getCategory(), c.getStandardUnit(), c.isActive());
     }
 
     private void recordAudit(String actorEmail, String actionType, String targetEntity, String targetId, String summary) {
@@ -222,6 +240,6 @@ public class AdminService {
     }
 
     private String normalizeKey(String raw) {
-        return raw.trim().toLowerCase(Locale.ROOT).replaceAll("[^a-z0-9]+", "_").replaceAll("^_|_$", "");
+        return raw.trim().toLowerCase(Locale.ROOT);
     }
 }

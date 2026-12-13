@@ -12,6 +12,7 @@ import java.util.UUID;
 @Repository
 public interface MarketRepository extends JpaRepository<Market, UUID> {
     Optional<Market> findByNormalizedNameAndDistrictAndState(String normalizedName, String district, String state);
+    Optional<Market> findByNormalizedNameAndDistrictIgnoreCaseAndStateIgnoreCase(String normalizedName, String district, String state);
     Optional<Market> findByNameIgnoreCaseAndDistrictIgnoreCase(String name, String district);
     List<Market> findByDistrictIgnoreCase(String district);
     List<Market> findByIsActiveTrueOrderByNameAsc();

@@ -86,12 +86,24 @@ public class CanonicalDataSeeder {
         }
     }
 
+    public record SyncResult(int newlyInserted, IngestionBatch batch) {}
+
     @Transactional
     public int seedCanonicalData() {
+        return seedCanonicalDataWithBatch().newlyInserted();
+    }
+
+    @Transactional
+    public IngestionBatch seedCanonicalDataBatch() {
+        return seedCanonicalDataWithBatch().batch();
+    }
+
+    @Transactional
+    public SyncResult seedCanonicalDataWithBatch() {
         JsonNode rootNode = loadCanonicalJson();
         if (rootNode == null || !rootNode.isArray()) {
             log.warn("Canonical mandi data file not found or empty.");
-            return 0;
+            return new SyncResult(0, null);
         }
 
         DataSource agmarknet = resolveDataSource("AGMARKNET", "API", "https://agmarknet.gov.in");
@@ -173,9 +185,9 @@ public class CanonicalDataSeeder {
         batch.setRecordsRejected(processed - accepted);
         batch.setBatchStatus("COMPLETED");
         batch.setCompletedAt(OffsetDateTime.now());
-        ingestionBatchRepository.save(batch);
+        IngestionBatch savedBatch = ingestionBatchRepository.save(batch);
 
-        return newlyInserted;
+        return new SyncResult(newlyInserted, savedBatch);
     }
 
     public FreshnessStatus calculateFreshness(LocalDate observationDate) {

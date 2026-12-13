@@ -231,23 +231,35 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenAuth }) => {
               
               <div className="pt-2 flex flex-col gap-2">
                 {isAuthenticated && user ? (
-                  <div className="flex items-center justify-between p-3 bg-black/30 rounded-xl border border-white/10 text-xs text-white">
-                    <button
-                      type="button"
-                      onClick={() => handleNavClick('/dashboard')}
-                      className="flex items-center gap-2 text-left hover:text-emerald-300 cursor-pointer"
-                    >
-                      <UserIcon className="w-4 h-4 text-emerald-400" />
-                      <span className="font-semibold">{user.fullName} (Dashboard)</span>
-                    </button>
-                    <button
-                      type="button"
-                      onClick={logout}
-                      className="text-red-400 hover:text-red-300 font-semibold flex items-center gap-1 cursor-pointer"
-                    >
-                      <LogOut className="w-3.5 h-3.5" />
-                      <span>Sign Out</span>
-                    </button>
+                  <div className="flex flex-col gap-2">
+                    <div className="flex items-center justify-between p-3 bg-black/30 rounded-xl border border-white/10 text-xs text-white">
+                      <button
+                        type="button"
+                        onClick={() => handleNavClick('/dashboard')}
+                        className="flex items-center gap-2 text-left hover:text-emerald-300 cursor-pointer"
+                      >
+                        <UserIcon className="w-4 h-4 text-emerald-400" />
+                        <span className="font-semibold">{user.fullName} (Dashboard)</span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={logout}
+                        className="text-red-400 hover:text-red-300 font-semibold flex items-center gap-1 cursor-pointer"
+                      >
+                        <LogOut className="w-3.5 h-3.5" />
+                        <span>Sign Out</span>
+                      </button>
+                    </div>
+                    {user.roles?.includes('ROLE_ADMIN') && (
+                      <button
+                        type="button"
+                        onClick={() => handleNavClick('/admin')}
+                        className="w-full flex items-center justify-center gap-2 p-2.5 rounded-xl bg-amber-400/15 border border-amber-300/35 text-xs font-semibold text-amber-200 hover:bg-amber-400/25 cursor-pointer"
+                      >
+                        <Shield className="w-4 h-4 text-amber-300" />
+                        <span>Admin Console</span>
+                      </button>
+                    )}
                   </div>
                 ) : (
                   <Button

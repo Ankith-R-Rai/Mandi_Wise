@@ -1,12 +1,12 @@
 package com.mandiwise.admin.controller;
 
+import com.mandiwise.admin.dto.AdminCommodityDto;
 import com.mandiwise.admin.dto.AdminCommodityRequest;
+import com.mandiwise.admin.dto.AdminMarketDto;
 import com.mandiwise.admin.dto.AdminMarketRequest;
 import com.mandiwise.admin.dto.AdminOverviewResponseDto;
 import com.mandiwise.admin.service.AdminService;
 import com.mandiwise.common.dto.ApiResponse;
-import com.mandiwise.market.entity.Commodity;
-import com.mandiwise.market.entity.Market;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -45,44 +45,44 @@ public class AdminController {
     }
 
     @GetMapping("/markets")
-    public ResponseEntity<ApiResponse<List<Market>>> getMarkets() {
-        return ResponseEntity.ok(ApiResponse.success(adminService.getAllMarkets()));
+    public ResponseEntity<ApiResponse<List<AdminMarketDto>>> getMarkets() {
+        return ResponseEntity.ok(ApiResponse.success("Markets loaded", adminService.getAllMarkets()));
     }
 
     @PostMapping("/markets")
-    public ResponseEntity<ApiResponse<Market>> createMarket(
+    public ResponseEntity<ApiResponse<AdminMarketDto>> createMarket(
             @AuthenticationPrincipal UserDetails userDetails,
             @Valid @RequestBody AdminMarketRequest request) {
-        Market created = adminService.createMarket(request, userDetails.getUsername());
+        AdminMarketDto created = adminService.createMarket(request, userDetails.getUsername());
         return ResponseEntity.status(HttpStatus.CREATED).body(ApiResponse.success("Market created", created));
     }
 
     @PatchMapping("/markets/{id}/status")
-    public ResponseEntity<ApiResponse<Market>> toggleMarketStatus(
+    public ResponseEntity<ApiResponse<AdminMarketDto>> toggleMarketStatus(
             @AuthenticationPrincipal UserDetails userDetails,
             @PathVariable UUID id) {
-        Market updated = adminService.toggleMarketStatus(id, userDetails.getUsername());
+        AdminMarketDto updated = adminService.toggleMarketStatus(id, userDetails.getUsername());
         return ResponseEntity.ok(ApiResponse.success("Market status updated", updated));
     }
 
     @GetMapping("/commodities")
-    public ResponseEntity<ApiResponse<List<Commodity>>> getCommodities() {
-        return ResponseEntity.ok(ApiResponse.success(adminService.getAllCommodities()));
+    public ResponseEntity<ApiResponse<List<AdminCommodityDto>>> getCommodities() {
+        return ResponseEntity.ok(ApiResponse.success("Commodities loaded", adminService.getAllCommodities()));
     }
 
     @PostMapping("/commodities")
-    public ResponseEntity<ApiResponse<Commodity>> createCommodity(
+    public ResponseEntity<ApiResponse<AdminCommodityDto>> createCommodity(
             @AuthenticationPrincipal UserDetails userDetails,
             @Valid @RequestBody AdminCommodityRequest request) {
-        Commodity created = adminService.createCommodity(request, userDetails.getUsername());
+        AdminCommodityDto created = adminService.createCommodity(request, userDetails.getUsername());
         return ResponseEntity.status(HttpStatus.CREATED).body(ApiResponse.success("Commodity created", created));
     }
 
     @PatchMapping("/commodities/{id}/status")
-    public ResponseEntity<ApiResponse<Commodity>> toggleCommodityStatus(
+    public ResponseEntity<ApiResponse<AdminCommodityDto>> toggleCommodityStatus(
             @AuthenticationPrincipal UserDetails userDetails,
             @PathVariable UUID id) {
-        Commodity updated = adminService.toggleCommodityStatus(id, userDetails.getUsername());
+        AdminCommodityDto updated = adminService.toggleCommodityStatus(id, userDetails.getUsername());
         return ResponseEntity.ok(ApiResponse.success("Commodity status updated", updated));
     }
 }

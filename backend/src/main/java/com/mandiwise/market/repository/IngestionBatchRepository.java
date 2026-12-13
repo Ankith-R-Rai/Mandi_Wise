@@ -10,4 +10,5 @@ import java.util.UUID;
 @Repository
 public interface IngestionBatchRepository extends JpaRepository<IngestionBatch, UUID> {
     List<IngestionBatch> findTop10ByOrderByStartedAtDesc();
+    List<IngestionBatch> findTop20ByOrderByStartedAtDesc();
 }

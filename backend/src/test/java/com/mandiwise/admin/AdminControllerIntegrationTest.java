@@ -100,14 +100,15 @@ class AdminControllerIntegrationTest {
                 .andExpect(jsonPath("$.data.activeCommoditiesCount").value(greaterThan(0)))
                 .andExpect(jsonPath("$.data.recentBatches").isArray());
 
-        // 2. Manual Canonical Sync
+        // 2. Manual Canonical Sync (must report real recordsProcessed > 0 even on re-sync)
         mockMvc.perform(post("/api/v1/admin/ingestion/sync").header("Authorization", "Bearer " + adminToken))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.success").value(true));
+                .andExpect(jsonPath("$.success").value(true))
+                .andExpect(jsonPath("$.data.recordsProcessed").value(greaterThan(0)));
 
-        // 3. Create Market + Duplicate 409 + Toggle Status
+        // 3. Create Market (with punctuation) + Case-Insensitive Duplicate 409 + List + Toggle Status
         AdminMarketRequest mReq = new AdminMarketRequest();
-        mReq.setName("Srinivaspur APMC Test");
+        mReq.setName("Srinivaspur APMC (Test)");
         mReq.setDistrict("Kolar");
         mReq.setState("Karnataka");
 
@@ -116,24 +117,34 @@ class AdminControllerIntegrationTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(mReq)))
                 .andExpect(status().isCreated())
-                .andExpect(jsonPath("$.data.name").value("Srinivaspur APMC Test"))
+                .andExpect(jsonPath("$.data.name").value("Srinivaspur APMC (Test)"))
+                .andExpect(jsonPath("$.data.normalizedName").value("srinivaspur apmc (test)"))
                 .andReturn();
         String marketId = objectMapper.readTree(mRes.getResponse().getContentAsString()).path("data").path("id").asText();
+
+        AdminMarketRequest dupMReq = new AdminMarketRequest();
+        dupMReq.setName("  srinivaspur apmc (test) ");
+        dupMReq.setDistrict("kolar");
+        dupMReq.setState("karnataka");
 
         mockMvc.perform(post("/api/v1/admin/markets")
                         .header("Authorization", "Bearer " + adminToken)
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content(objectMapper.writeValueAsString(mReq)))
+                        .content(objectMapper.writeValueAsString(dupMReq)))
                 .andExpect(status().isConflict());
+
+        mockMvc.perform(get("/api/v1/admin/markets").header("Authorization", "Bearer " + adminToken))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data", hasSize(greaterThan(0))));
 
         mockMvc.perform(patch("/api/v1/admin/markets/" + marketId + "/status")
                         .header("Authorization", "Bearer " + adminToken))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.data.active").value(false));
 
-        // 4. Create Commodity + Toggle Status
+        // 4. Create Commodity (multi-word preserved normalizedName) + Duplicate 409 + List + Toggle Status
         AdminCommodityRequest cReq = new AdminCommodityRequest();
-        cReq.setName("Garlic");
+        cReq.setName("Green Garlic");
         cReq.setKannadaName("Bellulli");
         cReq.setCategory("Spices");
 
@@ -142,9 +153,20 @@ class AdminControllerIntegrationTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(cReq)))
                 .andExpect(status().isCreated())
-                .andExpect(jsonPath("$.data.name").value("Garlic"))
+                .andExpect(jsonPath("$.data.name").value("Green Garlic"))
+                .andExpect(jsonPath("$.data.normalizedName").value("green garlic"))
                 .andReturn();
         String commId = objectMapper.readTree(cRes.getResponse().getContentAsString()).path("data").path("id").asText();
+
+        mockMvc.perform(post("/api/v1/admin/commodities")
+                        .header("Authorization", "Bearer " + adminToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(cReq)))
+                .andExpect(status().isConflict());
+
+        mockMvc.perform(get("/api/v1/admin/commodities").header("Authorization", "Bearer " + adminToken))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data", hasSize(greaterThan(0))));
 
         mockMvc.perform(patch("/api/v1/admin/commodities/" + commId + "/status")
                         .header("Authorization", "Bearer " + adminToken))
