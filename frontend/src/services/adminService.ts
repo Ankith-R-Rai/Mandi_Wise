@@ -20,7 +20,11 @@ export const adminService = {
   },
 
   async triggerCanonicalSync(): Promise<{ recordsProcessed: number }> {
-    const res = await apiClient.post<ApiResponse<{ recordsProcessed: number }>>('/admin/ingestion/sync');
+    const res = await apiClient.post<ApiResponse<{ recordsProcessed: number }>>(
+      '/admin/ingestion/sync',
+      undefined,
+      { timeout: 120000 }
+    );
     return res.data.data;
   },
 
