@@ -1,6 +1,7 @@
 package com.mandiwise.quality.controller;
 
 import com.mandiwise.common.dto.ApiResponse;
+import com.mandiwise.dashboard.service.FarmerActivityLogService;
 import com.mandiwise.quality.dto.QualityAnalysisResponseDto;
 import com.mandiwise.quality.dto.SupportedCropsResponseDto;
 import com.mandiwise.quality.service.QualityAssessmentService;
@@ -16,9 +17,13 @@ import java.util.Map;
 public class QualityAssessmentController {
 
     private final QualityAssessmentService qualityAssessmentService;
+    private final FarmerActivityLogService activityLogService;
 
-    public QualityAssessmentController(QualityAssessmentService qualityAssessmentService) {
+    public QualityAssessmentController(
+            QualityAssessmentService qualityAssessmentService,
+            FarmerActivityLogService activityLogService) {
         this.qualityAssessmentService = qualityAssessmentService;
+        this.activityLogService = activityLogService;
     }
 
     @PostMapping(value = "/analyze", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
@@ -26,6 +31,7 @@ public class QualityAssessmentController {
             @RequestParam("file") MultipartFile file,
             @RequestParam(value = "vegetableHint", required = false) String vegetableHint) {
         QualityAnalysisResponseDto result = qualityAssessmentService.analyzeQuality(file, vegetableHint);
+        activityLogService.recordQualityAssessmentForCurrentUser(result, file.getOriginalFilename());
         return ResponseEntity.ok(ApiResponse.success(result));
     }
 

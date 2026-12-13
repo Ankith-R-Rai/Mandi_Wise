@@ -1,5 +1,6 @@
 package com.mandiwise.recommendation.controller;
 
+import com.mandiwise.dashboard.service.FarmerActivityLogService;
 import com.mandiwise.recommendation.dto.DistrictDto;
 import com.mandiwise.recommendation.dto.RecommendationRequest;
 import com.mandiwise.recommendation.dto.RecommendationResponse;
@@ -16,9 +17,13 @@ import java.util.List;
 public class RecommendationController {
 
     private final RecommendationService recommendationService;
+    private final FarmerActivityLogService activityLogService;
 
-    public RecommendationController(RecommendationService recommendationService) {
+    public RecommendationController(
+            RecommendationService recommendationService,
+            FarmerActivityLogService activityLogService) {
         this.recommendationService = recommendationService;
+        this.activityLogService = activityLogService;
     }
 
     @GetMapping("/districts")
@@ -36,6 +41,7 @@ public class RecommendationController {
             @Valid @RequestBody RecommendationRequest request
     ) {
         RecommendationResponse response = recommendationService.compareAndRecommend(request);
+        activityLogService.recordRecommendationForCurrentUser(request, response);
         return ResponseEntity.ok(response);
     }
 }
