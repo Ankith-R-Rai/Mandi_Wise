@@ -68,17 +68,9 @@ public class AuthService {
         user.setAccountStatus(AccountStatus.ACTIVE);
         user.setEmailVerified(false);
 
-        // Determine Role
-        String targetRoleName = (request.getRole() != null && !request.getRole().isBlank())
-                ? request.getRole().trim().toUpperCase()
-                : "ROLE_FARMER";
-        if (!targetRoleName.startsWith("ROLE_")) {
-            targetRoleName = "ROLE_" + targetRoleName;
-        }
-
-        final String finalRoleName = targetRoleName;
-        Role role = roleRepository.findByName(finalRoleName)
-                .orElseGet(() -> roleRepository.save(new Role(finalRoleName, "Application user role")));
+        // Public registration always assigns ROLE_FARMER (admin roles cannot be self-registered)
+        Role role = roleRepository.findByName("ROLE_FARMER")
+                .orElseGet(() -> roleRepository.save(new Role("ROLE_FARMER", "Application farmer role")));
         user.addRole(role);
 
         User savedUser = userRepository.save(user);
