@@ -226,11 +226,195 @@ export const EN_TO_KN: Record<string, string> = {
   'Davanagere Central APMC': 'ದಾವಣಗೆರೆ ಕೇಂದ್ರ ಎಪಿಎಂಸಿ',
   'Hospet APMC': 'ಹೊಸಪೇಟೆ ಎಪಿಎಂಸಿ',
   'Ramanagara APMC': 'ರಾಮನಗರ ಎಪಿಎಂಸಿ',
+
+  // Landing, Hero & Platform Cards
+  'Karnataka’s agricultural market decision-support platform. Helping farmers maximize true net earnings through price transparency and logistics intelligence.':
+    'ಕರ್ನಾಟಕದ ಕೃಷಿ ಮಾರುಕಟ್ಟೆ ನಿರ್ಧಾರ-ಸಹಾಯ ವೇದಿಕೆ. ಬೆಲೆ ಪಾರದರ್ಶಕತೆ ಮತ್ತು ಸಾಗಣೆ ಬುದ್ಧಿವಂತಿಕೆಯ ಮೂಲಕ ರೈತರಿಗೆ ಗರಿಷ್ಠ ನಿವ್ವಳ ಆದಾಯ ಪಡೆಯಲು ನೆರವಾಗುತ್ತದೆ.',
+  'The MandiWise Axiom': 'ಮಂಡಿವೈಸ್ ಮೂಲತತ್ವ',
+  'Higher headline price does not mean higher profit': 'ಹೆಚ್ಚಿನ ಘೋಷಿತ ಬೆಲೆ ಎಂದರೆ ಹೆಚ್ಚಿನ ಲಾಭವಲ್ಲ',
+  'The highest mandi price doesn’t guarantee the highest profit. MandiWise calculates your':
+    'ಅತಿ ಹೆಚ್ಚು ಮಂಡಿ ಬೆಲೆ ಯಾವಾಗಲೂ ಅತಿ ಹೆಚ್ಚು ಲಾಭವನ್ನು ಖಾತರಿಪಡಿಸುವುದಿಲ್ಲ. ಮಂಡಿವೈಸ್ ನಿಮ್ಮ',
+  'true expected net earnings': 'ನಿಖರ ಅಂದಾಜು ನಿವ್ವಳ ಆದಾಯವನ್ನು',
+  'after real transport and handling costs so you always sell with confidence.':
+    'ನೈಜ ಸಾಗಣೆ ಮತ್ತು ನಿರ್ವಹಣಾ ವೆಚ್ಚದ ನಂತರ ಲೆಕ್ಕಾಚಾರ ಮಾಡುತ್ತದೆ.',
+  'The sole objective ranking metric used by MandiWise to recommend the best market.':
+    'ಉತ್ತಮ ಮಾರುಕಟ್ಟೆಯನ್ನು ಶಿಫಾರಸು ಮಾಡಲು ಮಂಡಿವೈಸ್ ಬಳಸುವ ಏಕೈಕ ವಸ್ತುನಿಷ್ಠ ಮಾನದಂಡ.',
+  'Designed for Agricultural Precision': 'ಕೃಷಿ ನಿಖರತೆಗಾಗಿ ವಿನ್ಯಾಸಗೊಳಿಸಲಾಗಿದೆ',
+  'Every feature aligns with farmer profitability and transparency.':
+    'ಪ್ರತಿಯೊಂದು ವೈಶಿಷ್ಟ್ಯವೂ ರೈತರ ಲಾಭದಾಯಕತೆ ಮತ್ತು ಪಾರದರ್ಶಕತೆಗೆ ಅನುಗುಣವಾಗಿದೆ.',
+  'Dynamic freight cost models based on road distance, vehicle capacity, and fuel rates.':
+    'ರಸ್ತೆ ದೂರ, ವಾಹನ ಸಾಮರ್ಥ್ಯ ಮತ್ತು ಇಂಧನ ದರಗಳ ಆಧಾರದ ಮೇಲೆ ಸಾಗಣೆ ವೆಚ್ಚದ ಮಾದರಿಗಳು.',
+  'Explicit freshness tags (Fresh, Acceptable, Stale) so farmers never trade on outdated data.':
+    'ರೈತರು ಹಳೆಯ ದತ್ತಾಂಶದ ಮೇಲೆ ವ್ಯಾಪಾರ ಮಾಡದಂತೆ ಸ್ಪಷ್ಟ ತಾಜಾತನ ಟ್ಯಾಗ್‌ಗಳು (ತಾಜಾ, ಸ್ವೀಕಾರಾರ್ಹ, ಹಳೆಯದು).',
+  'Fast AI image assessment of produce quality directly on mobile camera.':
+    'ಮೊಬೈಲ್ ಕ್ಯಾಮೆರಾದಲ್ಲೇ ಬೆಳೆ ಗುಣಮಟ್ಟದ ತ್ವರಿತ AI ಚಿತ್ರ ಮೌಲ್ಯಮಾಪನ.',
+  'Decision-Support Engine': 'ನಿರ್ಧಾರ-ಸಹಾಯ ಎಂಜಿನ್',
+  'Transport Cost Engine': 'ಸಾಗಣೆ ವೆಚ್ಚ ಎಂಜಿನ್',
+  'Mandi Data Freshness Badges': 'ಮಂಡಿ ದತ್ತಾಂಶ ತಾಜಾತನ ಬ್ಯಾಡ್ಜ್‌ಗಳು',
+  'Computer Vision Quality Grading': 'ಕಂಪ್ಯೂಟರ್ ವಿಷನ್ ಗುಣಮಟ್ಟ ಶ್ರೇಣೀಕರಣ',
+  'Unified Farmer Command Center': 'ಏಕೀಕೃತ ರೈತ ಕಮಾಂಡ್ ಕೇಂದ್ರ',
+  'Open My Dashboard': 'ನನ್ನ ಡ್ಯಾಶ್‌ಬೋರ್ಡ್ ತೆರೆಯಿರಿ',
+  'Open Hub': 'ಹಬ್ ತೆರೆಯಿರಿ',
+  'Find the Best Mandi': 'ಉತ್ತಮ ಮಂಡಿಯನ್ನು ಹುಡುಕಿ',
+  'Compare Mandis Now': 'ಈಗ ಮಂಡಿಗಳನ್ನು ಹೋಲಿಸಿ',
+  'Explore Schemes & Insights': 'ಯೋಜನೆಗಳು ಮತ್ತು ಮಾಹಿತಿಯನ್ನು ನೋಡಿ',
+  'Assess Produce Quality': 'ಬೆಳೆ ಗುಣಮಟ್ಟವನ್ನು ಪರಿಶೀಲಿಸಿ',
+  'Return to Home': 'ಮುಖಪುಟಕ್ಕೆ ಹಿಂತಿರುಗಿ',
+  'Full Name': 'ಪೂರ್ಣ ಹೆಸರು',
+  'Email Address': 'ಇಮೇಲ್ ವಿಳಾಸ',
+  'Password': 'ಪಾಸ್‌ವರ್ಡ್',
+  'Password (min 8 chars)': 'ಪಾಸ್‌ವರ್ಡ್ (ಕನಿಷ್ಠ 8 ಅಕ್ಷರಗಳು)',
+  'Phone Number (Optional)': 'ಫೋನ್ ಸಂಖ್ಯೆ (ಐಚ್ಛಿಕ)',
+  'Phone (Optional)': 'ಫೋನ್ (ಐಚ್ಛಿಕ)',
+  'Cancel': 'ರದ್ದುಮಾಡಿ',
+  'Close': 'ಮುಚ್ಚಿ',
+  'Close Audit': 'ಪರಿಶೀಲನೆ ಮುಚ್ಚಿ',
+  'Retry': 'ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ',
+  'Got it': 'ಸರಿ',
+  'New Run': 'ಹೊಸ ಚಾಲನೆ',
+
+  // Recommendations Page Cards & Waterfall
+  'Karnataka Mandi Recommendation & Comparison': 'ಕರ್ನಾಟಕ ಮಂಡಿ ಶಿಫಾರಸು ಮತ್ತು ಹೋಲಿಕೆ',
+  'Ranked by estimated net take-home earnings after deducting transport freight, statutory APMC cess, and mandi handling charges.':
+    'ಸಾಗಣೆ ವೆಚ್ಚ, ಶಾಸನಬದ್ಧ ಎಪಿಎಂಸಿ ಶುಲ್ಕ ಮತ್ತು ಮಂಡಿ ನಿರ್ವಹಣಾ ವೆಚ್ಚಗಳನ್ನು ಕಳೆದ ನಂತರ ಅಂದಾಜು ನಿವ್ವಳ ಆದಾಯದ ಆಧಾರದ ಮೇಲೆ ಶ್ರೇಣೀಕರಿಸಲಾಗಿದೆ.',
+  'Specify your harvest volume, origin farm district, and transport method.':
+    'ನಿಮ್ಮ ಬೆಳೆ ಪ್ರಮಾಣ, ಮೂಲ ಜಿಲ್ಲೆ ಮತ್ತು ಸಾಗಣೆ ವಿಧಾನವನ್ನು ನಮೂದಿಸಿ.',
+  '1. Select Agricultural Commodity': '1. ಕೃಷಿ ಬೆಳೆಯನ್ನು ಆಯ್ಕೆಮಾಡಿ',
+  '2. Produce Volume': '2. ಬೆಳೆ ಪ್ರಮಾಣ',
+  '3. Origin Farm District (Karnataka)': '3. ಮೂಲ ಜಮೀನು ಜಿಲ್ಲೆ (ಕರ್ನಾಟಕ)',
+  '4. Transport Vehicle Selection': '4. ಸಾಗಣೆ ವಾಹನ ಆಯ್ಕೆ',
+  'I have a negotiated transporter rate per km (custom override)':
+    'ನನ್ನ ಬಳಿ ಪ್ರತಿ ಕಿ.ಮೀ.ಗೆ ಒಪ್ಪಿದ ಸಾಗಣೆ ದರ ಇದೆ',
+  'Kilograms (kg)': 'ಕಿಲೋಗ್ರಾಂ (kg)',
+  'Quintals (q)': 'ಕ್ವಿಂಟಾಲ್ (q)',
+  'Optimal Net Profit Pick': 'ಅತ್ಯುತ್ತಮ ನಿವ್ವಳ ಲಾಭದ ಆಯ್ಕೆ',
+  '#1 Pick': '#1 ಆಯ್ಕೆ',
+  'Recommended Choice': 'ಶಿಫಾರಸು ಮಾಡಿದ ಆಯ್ಕೆ',
+  'Closest Mandi': 'ಹತ್ತಿರದ ಮಂಡಿ',
+  'Closest market with highest net take-home': 'ಅತಿ ಹೆಚ್ಚು ನಿವ್ವಳ ಆದಾಯದ ಹತ್ತಿರದ ಮಂಡಿ',
+  'Origin District': 'ಮೂಲ ಜಿಲ್ಲೆ',
+  'Origin Farm District': 'ಮೂಲ ಜಮೀನು ಜಿಲ್ಲೆ',
+  'Destination APMC': 'ಗಮ್ಯಸ್ಥಾನ ಎಪಿಎಂಸಿ',
+  'Destination APMC Mandi': 'ಗಮ್ಯಸ್ಥಾನ ಎಪಿಎಂಸಿ ಮಂಡಿ',
+  'Estimated Net Take-Home Earnings': 'ಅಂದಾಜು ನಿವ್ವಳ ಆದಾಯ',
+  'Transparent Financial Calculation Breakdown & Cost Audit': 'ಪಾರದರ್ಶಕ ಹಣಕಾಸು ಲೆಕ್ಕಾಚಾರ ಮತ್ತು ವೆಚ್ಚ ಪರಿಶೀಲನೆ',
+  'Financial Waterfall Calculation': 'ಹಣಕಾಸು ಲೆಕ್ಕಾಚಾರ ವಿವರ',
+  'Total Selling Deductions': 'ಒಟ್ಟು ಮಾರಾಟ ಕಡಿತಗಳು',
+  'Analyzing Karnataka APMC Markets...': 'ಕರ್ನಾಟಕ ಎಪಿಎಂಸಿ ಮಾರುಕಟ್ಟೆಗಳನ್ನು ವಿಶ್ಲೇಷಿಸಲಾಗುತ್ತಿದೆ...',
+  'Calculating highway distances, vehicle freight rates, and net take-home earnings across candidate mandis.':
+    'ಹೆದ್ದಾರಿ ದೂರ, ವಾಹನ ಸಾಗಣೆ ದರ ಮತ್ತು ನಿವ್ವಳ ಆದಾಯವನ್ನು ಲೆಕ್ಕಾಚಾರ ಮಾಡಲಾಗುತ್ತಿದೆ.',
+  'Note: Figures represent automated decision estimates and do not guarantee final spot auction bids.':
+    'ಗಮನಿಸಿ: ಅಂಕಿಅಂಶಗಳು ಸ್ವಯಂಚಾಲಿತ ಅಂದಾಜುಗಳಾಗಿವೆ; ಅಂತಿಮ ಹರಾಜು ಬೆಲೆಯನ್ನು ಖಾತರಿಪಡಿಸುವುದಿಲ್ಲ.',
+  'Spring Boot Financial Calculation Standard': 'ಹಣಕಾಸು ಲೆಕ್ಕಾಚಾರ ಮಾನದಂಡ',
+  'Quality Grade Tier (Option B Grade-Tiered Benchmarking)': 'ಗುಣಮಟ್ಟ ಶ್ರೇಣಿ (ಬೆಳೆ ಗುಣಮಟ್ಟ ಆಧಾರಿತ ದರ)',
+
+  // En-Route Buyers Page & Cards
+  'En-Route Buyer Discovery & Split-Lot Deal Audit': 'ಮಾರ್ಗಮಧ್ಯೆ ಖರೀದಿದಾರರ ಹುಡುಕಾಟ ಮತ್ತು ವಿಭಜಿತ ಮಾರಾಟ ಪರಿಶೀಲನೆ',
+  'Transit Highway': 'ಸಾಗಣೆ ಹೆದ್ದಾರಿ',
+  'Transit Route': 'ಸಾಗಣೆ ಮಾರ್ಗ',
+  'Highway Corridor': 'ಹೆದ್ದಾರಿ ಕಾರಿಡಾರ್',
+  'En-Route Waypoints': 'ಮಾರ್ಗಮಧ್ಯೆ ನಿಲ್ದಾಣಗಳು',
+  'Buyer Type': 'ಖರೀದಿದಾರರ ವಿಧ',
+  'Buyer Offered Rate': 'ಖರೀದಿದಾರರ ದರ',
+  'Offered Direct Rate': 'ನೇರ ಖರೀದಿ ದರ',
+  'Mandi Benchmark Rate': 'ಮಂಡಿ ಮಾದರಿ ದರ',
+  'Option A: Standard Mandi Sale': 'ಆಯ್ಕೆ A: ಸಾಮಾನ್ಯ ಮಂಡಿ ಮಾರಾಟ',
+  'Option B: Hybrid Route Deal': 'ಆಯ್ಕೆ B: ಮಿಶ್ರ ಮಾರ್ಗ ಮಾರಾಟ',
+  '100% Volume to Mandi': '100% ಪ್ರಮಾಣ ಮಂಡಿಗೆ',
+  'Combined Net Take-Home': 'ಒಟ್ಟು ಸಂಯೋಜಿತ ನಿವ್ವಳ ಆದಾಯ',
+  'Net Farmer Economic Advantage': 'ರೈತರಿಗೆ ನಿವ್ವಳ ಆರ್ಥಿಕ ಲಾಭ',
+  'Split-Lot Route Profit Audit': 'ವಿಭಜಿತ ಮಾರಾಟ ಲಾಭ ಪರಿಶೀಲನೆ',
+  'Direct Sale APMC Cess Exemption': 'ನೇರ ಮಾರಾಟ ಎಪಿಎಂಸಿ ಶುಲ್ಕ ವಿನಾಯಿತಿ',
+  'Negotiate Agreed Rate with Buyer': 'ಖರೀದಿದಾರರೊಂದಿಗೆ ಒಪ್ಪಿದ ದರ ಚರ್ಚಿಸಿ',
+  'Recommended Strategy': 'ಶಿಫಾರಸು ಮಾಡಿದ ತಂತ್ರ',
+  'Verified Commercial Buyers Located Along This Highway:': 'ಈ ಹೆದ್ದಾರಿಯಲ್ಲಿರುವ ಪರಿಶೀಲಿತ ವಾಣಿಜ್ಯ ಖರೀದಿದಾರರು:',
+  'No buyers found for the active filter combination': 'ಈ ಫಿಲ್ಟರ್‌ಗೆ ಯಾವುದೇ ಖರೀದಿದಾರರು ಕಂಡುಬಂದಿಲ್ಲ',
+  'Search Landmark / Name': 'ಸ್ಥಳ / ಹೆಸರು ಹುಡುಕಿ',
+  'Truckload Lot (Kg)': 'ಟ್ರಕ್ ಲೋಡ್ ಪ್ರಮಾಣ (Kg)',
+  'Total Truckload': 'ಒಟ್ಟು ಟ್ರಕ್ ಲೋಡ್',
+  'Drop-off Lot': 'ಮಾರ್ಗಮಧ್ಯೆ ನೀಡುವ ಪ್ರಮಾಣ',
+  'Auction remainder': 'ಉಳಿದ ಪ್ರಮಾಣ ಹರಾಜಿಗೆ',
+  'Auction remaining lot': 'ಉಳಿದ ಪ್ರಮಾಣವನ್ನು ಮಂಡಿಯಲ್ಲಿ ಮಾರಾಟ ಮಾಡಿ',
+  'Freight (covers full trip)': 'ಸಾಗಣೆ ವೆಚ್ಚ (ಪೂರ್ಣ ಪ್ರಯಾಣ)',
+
+  // AgriVision Quality Page & Cards
+  'AgriVision Crop Quality Assessment': 'ಅಗ್ರಿವಿಷನ್ ಬೆಳೆ ಗುಣಮಟ್ಟ ಮೌಲ್ಯಮಾಪನ',
+  'Upload Harvest Photo for Quality Assessment': 'ಗುಣಮಟ್ಟ ಪರಿಶೀಲನೆಗಾಗಿ ಬೆಳೆ ಫೋಟೋ ಅಪ್‌ಲೋಡ್ ಮಾಡಿ',
+  'Drag and drop your crop photo here, or browse files from your smartphone or computer (JPG, PNG).':
+    'ನಿಮ್ಮ ಬೆಳೆ ಫೋಟೋವನ್ನು ಇಲ್ಲಿ ಎಳೆದು ಬಿಡಿ ಅಥವಾ ಫೋನ್/ಕಂಪ್ಯೂಟರ್‌ನಿಂದ ಆಯ್ಕೆಮಾಡಿ (JPG, PNG).',
+  'Capture with Camera': 'ಕ್ಯಾಮೆರಾದಿಂದ ಸೆರೆಹಿಡಿಯಿರಿ',
+  'Browse Gallery': 'ಗ್ಯಾಲರಿಯಿಂದ ಆಯ್ಕೆಮಾಡಿ',
+  'Inspecting Crop Specimen...': 'ಬೆಳೆ ಮಾದರಿಯನ್ನು ಪರಿಶೀಲಿಸಲಾಗುತ್ತಿದೆ...',
+  'Transparent Computer Vision Metrics': 'ಪಾರದರ್ಶಕ ಕಂಪ್ಯೂಟರ್ ವಿಷನ್ ಮಾಪನಗಳು',
+  'Visual Defect Detection': 'ದೃಶ್ಯ ದೋಷ ಪತ್ತೆ',
+  'Defects Found:': 'ಕಂಡುಬಂದ ದೋಷಗಳು:',
+  'Why Quality Grading Shapes Farmer Profit': 'ಗುಣಮಟ್ಟ ಶ್ರೇಣೀಕರಣವು ರೈತರ ಲಾಭವನ್ನು ಹೇಗೆ ಹೆಚ್ಚಿಸುತ್ತದೆ',
+  'Grade A Price Optimization': 'ಗ್ರೇಡ್ A ಬೆಲೆ ಉತ್ತಮಗೊಳಿಸುವಿಕೆ',
+  'Prevent Freight Waste on Grade C': 'ಗ್ರೇಡ್ C ಮೇಲಿನ ಸಾಗಣೆ ವ್ಯರ್ಥವನ್ನು ತಡೆಯಿರಿ',
+  'Auto-Detect (AI Model)': 'ಸ್ವಯಂ-ಪತ್ತೆ (AI ಮಾದರಿ)',
+  'Auto-Detect': 'ಸ್ವಯಂ-ಪತ್ತೆ',
+  'Select Crop Classification (Optional Auto-Detect Available)': 'ಬೆಳೆ ವಿಧವನ್ನು ಆಯ್ಕೆಮಾಡಿ (ಐಚ್ಛಿಕ ಸ್ವಯಂ-ಪತ್ತೆ ಲಭ್ಯ)',
+
+  // Schemes & Insights Page & Cards
+  'Government Schemes & Agricultural Insights': 'ಸರ್ಕಾರಿ ಯೋಜನೆಗಳು ಮತ್ತು ಕೃಷಿ ಮಾಹಿತಿ',
+  'Sourced Crop & District Advisories': 'ಬೆಳೆ ಮತ್ತು ಜಿಲ್ಲಾ ಕೃಷಿ ಸಲಹೆಗಳು',
+  'Next Crop & Profit Advisor': 'ಮುಂದಿನ ಬೆಳೆ ಮತ್ತು ಲಾಭ ಸಲಹೆಗಾರ',
+  'Multi-Factor Next Crop Engine': 'ಬಹು-ಅಂಶಗಳ ಮುಂದಿನ ಬೆಳೆ ಎಂಜಿನ್',
+  'Ranks follow-up crops by agronomic rotation fit, live 14-day district weather, and verified GoI MSP / AGMARKNET net returns per acre.':
+    'ಬೆಳೆ ಪರಿಭ್ರಮಣೆ, 14-ದಿನದ ಜಿಲ್ಲಾ ಹವಾಮಾನ ಮತ್ತು ಅಧಿಕೃತ MSP / AGMARKNET ಎಕರೆವಾರು ನಿವ್ವಳ ಆದಾಯದ ಆಧಾರದ ಮೇಲೆ ಮುಂದಿನ ಬೆಳೆಗಳನ್ನು ಶ್ರೇಣೀಕರಿಸುತ್ತದೆ.',
+  'Scheme Overview': 'ಯೋಜನೆ ಸಾರಾಂಶ',
+  'Benefits Summary': 'ಪ್ರಯೋಜನಗಳ ಸಾರಾಂಶ',
+  'Published Benefit Summary': 'ಪ್ರಕಟಿತ ಪ್ರಯೋಜನ ಸಾರಾಂಶ',
+  'Potential Eligibility Assessment': 'ಸಂಭಾವ್ಯ ಅರ್ಹತೆ ಮೌಲ್ಯಮಾಪನ',
+  'Potentially Eligible Only': 'ಅರ್ಹರಾಗಬಹುದಾದವು ಮಾತ್ರ',
+  'Official Scheme Breakdown & Application Checklist': 'ಅಧಿಕೃತ ಯೋಜನೆ ವಿವರ ಮತ್ತು ಅರ್ಜಿ ಪಟ್ಟಿ',
+  'Official Conditions to Verify Before Applying': 'ಅರ್ಜಿ ಸಲ್ಲಿಸುವ ಮೊದಲು ಪರಿಶೀಲಿಸಬೇಕಾದ ಅಧಿಕೃತ ಷರತ್ತುಗಳು',
+  'Administering Authority & Deadline': 'ನಿರ್ವಹಣಾ ಪ್ರಾಧಿಕಾರ ಮತ್ತು ಕೊನೆಯ ದಿನಾಂಕ',
+  'Reset Scheme Filters': 'ಯೋಜನೆ ಫಿಲ್ಟರ್ ಮರುಹೊಂದಿಸಿ',
+  'Reset Insight Filters': 'ಮಾಹಿತಿ ಫಿಲ್ಟರ್ ಮರುಹೊಂದಿಸಿ',
+  'Soil Type': 'ಮಣ್ಣಿನ ವಿಧ',
+  'Irrigation': 'ನೀರಾವರಿ',
+  'Season': 'ಋತು',
+  'Farmer Category': 'ರೈತ ವರ್ಗ',
+  'Land Area (Acres)': 'ಜಮೀನಿನ ವಿಸ್ತೀರ್ಣ (ಎಕರೆ)',
+  'Temp Range': 'ತಾಪಮಾನ ಶ್ರೇಣಿ',
+  'Expected Rain': 'ನಿರೀಕ್ಷಿತ ಮಳೆ',
+  'Est. Net / Acre': 'ಅಂದಾಜು ನಿವ್ವಳ / ಎಕರೆ',
+  'Weather forecast currently unavailable.': 'ಹವಾಮಾನ ಮುನ್ಸೂಚನೆ ಪ್ರಸ್ತುತ ಲಭ್ಯವಿಲ್ಲ.',
+  'Read Full Extension Note': 'ಪೂರ್ಣ ಕೃಷಿ ಟಿಪ್ಪಣಿ ಓದಿ',
+  'Hide Full Extension Note': 'ಪೂರ್ಣ ಕೃಷಿ ಟಿಪ್ಪಣಿ ಮರೆಮಾಡಿ',
+
+  // Farmer Dashboard Cards
+  'Sync from Profile': 'ಪ್ರೊಫೈಲ್‌ನಿಂದ ಸಿಂಕ್ ಮಾಡಿ',
+  'Recent Mandi Comparisons': 'ಇತ್ತೀಚಿನ ಮಂಡಿ ಹೋಲಿಕೆಗಳು',
+  'Recent AgriVision Scans': 'ಇತ್ತೀಚಿನ ಅಗ್ರಿವಿಷನ್ ಸ್ಕ್ಯಾನ್‌ಗಳು',
+  'Saved automatically from your calculations': 'ನಿಮ್ಮ ಲೆಕ್ಕಾಚಾರಗಳಿಂದ ಸ್ವಯಂಚಾಲಿತವಾಗಿ ಉಳಿಸಲಾಗಿದೆ',
+  'Saved visual grade estimates for your produce': 'ನಿಮ್ಮ ಬೆಳೆಯ ದೃಶ್ಯ ಗುಣಮಟ್ಟ ಅಂದಾಜುಗಳು',
+  'Add your farm location and acreage to auto-sync Schemes Eligibility, Next-Crop Profit totals, Weather, and Mandi Recommendations.':
+    'ಯೋಜನೆ ಅರ್ಹತೆ, ಮುಂದಿನ ಬೆಳೆ ಲಾಭ, ಹವಾಮಾನ ಮತ್ತು ಮಂಡಿ ಶಿಫಾರಸುಗಳನ್ನು ಸ್ವಯಂ-ಸಿಂಕ್ ಮಾಡಲು ನಿಮ್ಮ ಜಮೀನಿನ ಸ್ಥಳ ಮತ್ತು ವಿಸ್ತೀರ್ಣವನ್ನು ಸೇರಿಸಿ.',
+  'Full farm context active': 'ಪೂರ್ಣ ಜಮೀನು ಸಂದರ್ಭ ಸಕ್ರಿಯವಾಗಿದೆ',
+  'Guest Context Mode': 'ಅತಿಥಿ ಮೋಡ್',
+  'Matched to Context': 'ಸಂದರ್ಭಕ್ಕೆ ಹೊಂದಿಕೆಯಾಗಿದೆ',
+  'All Crops': 'ಎಲ್ಲಾ ಬೆಳೆಗಳು',
+  'Select Commodity': 'ಬೆಳೆ ಆಯ್ಕೆಮಾಡಿ',
+  'Historical Price Trends': 'ಐತಿಹಾಸಿಕ ಬೆಲೆ ಪ್ರವೃತ್ತಿಗಳು',
+  'Loading Price Trends...': 'ಬೆಲೆ ಪ್ರವೃತ್ತಿಗಳು ಲೋಡ್ ಆಗುತ್ತಿವೆ...',
+  'No historical records found matching your filters.': 'ನಿಮ್ಮ ಫಿಲ್ಟರ್‌ಗಳಿಗೆ ಹೊಂದಿಕೆಯಾಗುವ ಐತಿಹಾಸಿಕ ದಾಖಲೆಗಳು ಕಂಡುಬಂದಿಲ್ಲ.',
+  'No Mandi Trends to Display': 'ತೋರಿಸಲು ಯಾವುದೇ ಮಂಡಿ ಪ್ರವೃತ್ತಿಗಳಿಲ್ಲ',
+  'Monitored APMC Mandis': 'ಪರಿಶೀಲಿತ ಎಪಿಎಂಸಿ ಮಂಡಿಗಳು',
+  'Tracked Commodities': 'ಟ್ರ್ಯಾಕ್ ಮಾಡಿದ ಬೆಳೆಗಳು',
+  'Time Window': 'ಸಮಯ ಅವಧಿ',
+  'Showing': 'ತೋರಿಸಲಾಗುತ್ತಿದೆ',
+  'Page': 'ಪುಟ',
+  'Review': 'ಪರಿಶೀಲಿಸಿ',
+  'Recent Ingestion Batches': 'ಇತ್ತೀಚಿನ ದತ್ತಾಂಶ ಬ್ಯಾಚ್‌ಗಳು',
+  'Administrative Audit Trail': 'ಆಡಳಿತಾತ್ಮಕ ಆಡಿಟ್ ದಾಖಲೆ',
+  'Data Governance': 'ದತ್ತಾಂಶ ಆಡಳಿತ',
 };
 
 /**
  * Translates an English UI string to Kannada using exact lookup,
- * or case-insensitive lookup, returning the original if no match exists.
+ * case-insensitive lookup, or common dynamic pattern rules.
  */
 export function translateToKannada(raw: string): string | null {
   const normalized = raw.replace(/\s+/g, ' ').trim();
@@ -248,5 +432,25 @@ export function translateToKannada(raw: string): string | null {
       return kn;
     }
   }
+
+  // Dynamic patterns (e.g. "12 km away", "₹2,200 / quintal", "Top Next Crop (after Tomato)")
+  const kmMatch = normalized.match(/^([\d.,]+)\s*km\s+away$/i);
+  if (kmMatch) return `${kmMatch[1]} ಕಿ.ಮೀ ದೂರದಲ್ಲಿ`;
+
+  const qtlMatch = normalized.match(/^([₹\d,]+)\s*\/\s*quintal$/i);
+  if (qtlMatch) return `${qtlMatch[1]} / ಕ್ವಿಂಟಾಲ್`;
+
+  const nextCropMatch = normalized.match(/^Top Next Crop\s*\(after\s+([^)]+)\)$/i);
+  if (nextCropMatch) {
+    const cropKn = EN_TO_KN[nextCropMatch[1].trim()] || nextCropMatch[1].trim();
+    return `ಉತ್ತಮ ಮುಂದಿನ ಬೆಳೆ (${cropKn} ನಂತರ)`;
+  }
+
+  const benchmarkMatch = normalized.match(/^Benchmark Market Returns for\s+(.+)$/i);
+  if (benchmarkMatch) {
+    const cropKn = EN_TO_KN[benchmarkMatch[1].trim()] || benchmarkMatch[1].trim();
+    return `${cropKn} ಮಾರುಕಟ್ಟೆ ದರ ಹೋಲಿಕೆ`;
+  }
+
   return null;
 }

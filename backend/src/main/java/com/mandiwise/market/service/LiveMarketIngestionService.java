@@ -27,6 +27,7 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.OffsetDateTime;
 import java.time.format.DateTimeFormatter;
+import java.util.List;
 import java.util.Optional;
 
 @Service
@@ -34,6 +35,7 @@ public class LiveMarketIngestionService {
 
     private static final Logger log = LoggerFactory.getLogger(LiveMarketIngestionService.class);
     private static final DateTimeFormatter DATA_GOV_DATE = DateTimeFormatter.ofPattern("dd/MM/yyyy");
+    private static final List<String> CORE_CROPS = List.of("Tomato", "Onion", "Potato");
 
     private final MarketPriceRepository marketPriceRepository;
     private final IngestionBatchRepository ingestionBatchRepository;
@@ -44,6 +46,7 @@ public class LiveMarketIngestionService {
     private final boolean enabled;
     private final String apiKey;
     private final String resourceId;
+    private final String varietyResourceId;
     private final String baseUrl;
 
     public LiveMarketIngestionService(
@@ -54,6 +57,7 @@ public class LiveMarketIngestionService {
             @Value("${mandiwise.ingestion.data-gov.enabled:false}") boolean enabled,
             @Value("${mandiwise.ingestion.data-gov.api-key:}") String apiKey,
             @Value("${mandiwise.ingestion.data-gov.resource-id:9ef84268-d588-465a-a308-a864a43d0070}") String resourceId,
+            @Value("${mandiwise.ingestion.data-gov.variety-resource-id:35985678-0d79-46b4-9ed6-6f13308a1d24}") String varietyResourceId,
             @Value("${mandiwise.ingestion.data-gov.base-url:https://api.data.gov.in/resource}") String baseUrl) {
         this.marketPriceRepository = marketPriceRepository;
         this.ingestionBatchRepository = ingestionBatchRepository;
@@ -62,6 +66,7 @@ public class LiveMarketIngestionService {
         this.enabled = enabled;
         this.apiKey = apiKey;
         this.resourceId = resourceId;
+        this.varietyResourceId = varietyResourceId;
         this.baseUrl = baseUrl;
 
         SimpleClientHttpRequestFactory factory = new SimpleClientHttpRequestFactory();
@@ -100,27 +105,72 @@ public class LiveMarketIngestionService {
             return null;
         }
 
-        String url = UriComponentsBuilder.fromHttpUrl(baseUrl)
-                .pathSegment(resourceId)
-                .queryParam("api-key", apiKey)
-                .queryParam("format", "json")
-                .queryParam("limit", 200)
-                .queryParam("filters[state.keyword]", "Karnataka")
-                .build()
-                .toUriString();
-
         DataSource dataGov = canonicalDataSeeder.resolveDataSource("data.gov.in", "PORTAL", "https://data.gov.in");
         IngestionBatch batch = new IngestionBatch(dataGov);
         batch.setBatchStatus("PROCESSING");
         batch = ingestionBatchRepository.save(batch);
 
+        int totalProcessed = 0;
+        int totalAccepted = 0;
+
         try {
-            String rawJson = restTemplate.getForObject(url, String.class);
-            IngestionBatch result = ingestPayloadJson(rawJson, dataGov, batch);
+            // 1. Daily live arrivals across Karnataka
+            String dailyUrl = UriComponentsBuilder.fromHttpUrl(baseUrl)
+                    .pathSegment(resourceId)
+                    .queryParam("api-key", apiKey)
+                    .queryParam("format", "json")
+                    .queryParam("limit", 200)
+                    .queryParam("filters[state.keyword]", "Karnataka")
+                    .build()
+                    .toUriString();
+
+            String rawDaily = restTemplate.getForObject(dailyUrl, String.class);
+            int[] dailyCounts = ingestPayloadRecords(rawDaily, dataGov, batch);
+            totalProcessed += dailyCounts[0];
+            totalAccepted += dailyCounts[1];
+
+            // 2. Ensure recent Tomato, Onion, and Potato prices from AGMARKNET variety-wise resource
+            LocalDate today = LocalDate.now();
+            for (String crop : CORE_CROPS) {
+                for (int daysAgo = 0; daysAgo <= 3; daysAgo++) {
+                    String dateParam = today.minusDays(daysAgo).format(DATA_GOV_DATE);
+                    String cropUrl = UriComponentsBuilder.fromHttpUrl(baseUrl)
+                            .pathSegment(varietyResourceId)
+                            .queryParam("api-key", apiKey)
+                            .queryParam("format", "json")
+                            .queryParam("limit", 50)
+                            .queryParam("filters[State]", "Karnataka")
+                            .queryParam("filters[Commodity]", crop)
+                            .queryParam("filters[Arrival_Date]", dateParam)
+                            .build()
+                            .toUriString();
+                    try {
+                        String rawCrop = restTemplate.getForObject(cropUrl, String.class);
+                        int[] cropCounts = ingestPayloadRecords(rawCrop, dataGov, batch);
+                        totalProcessed += cropCounts[0];
+                        totalAccepted += cropCounts[1];
+                        if (cropCounts[1] > 0) {
+                            break;
+                        }
+                    } catch (Exception cropEx) {
+                        log.debug("Skipped variety fetch for {} on {}: {}", crop, dateParam, cropEx.getMessage());
+                    }
+                }
+            }
+
+            batch.setRecordsProcessed(totalProcessed);
+            batch.setRecordsAccepted(totalAccepted);
+            batch.setRecordsRejected(totalProcessed - totalAccepted);
+            batch.setBatchStatus("COMPLETED");
+            batch.setCompletedAt(OffsetDateTime.now());
+            IngestionBatch saved = ingestionBatchRepository.save(batch);
             log.info("Live data.gov.in sync completed: processed={}, accepted={}, rejected={}",
-                    result.getRecordsProcessed(), result.getRecordsAccepted(), result.getRecordsRejected());
-            return result;
+                    saved.getRecordsProcessed(), saved.getRecordsAccepted(), saved.getRecordsRejected());
+            return saved;
         } catch (Exception ex) {
+            batch.setRecordsProcessed(totalProcessed);
+            batch.setRecordsAccepted(totalAccepted);
+            batch.setRecordsRejected(totalProcessed - totalAccepted);
             batch.setBatchStatus("FAILED");
             batch.setErrorLog(ex.getMessage());
             batch.setCompletedAt(OffsetDateTime.now());
@@ -131,13 +181,23 @@ public class LiveMarketIngestionService {
 
     @Transactional
     public IngestionBatch ingestPayloadJson(String rawJson, DataSource dataGov, IngestionBatch batch) throws Exception {
+        int[] counts = ingestPayloadRecords(rawJson, dataGov, batch);
+        batch.setRecordsProcessed(counts[0]);
+        batch.setRecordsAccepted(counts[1]);
+        batch.setRecordsRejected(counts[0] - counts[1]);
+        batch.setBatchStatus("COMPLETED");
+        batch.setCompletedAt(OffsetDateTime.now());
+        return ingestionBatchRepository.save(batch);
+    }
+
+    private int[] ingestPayloadRecords(String rawJson, DataSource dataGov, IngestionBatch batch) throws Exception {
+        if (rawJson == null || rawJson.isBlank()) {
+            return new int[]{0, 0};
+        }
         JsonNode root = objectMapper.readTree(rawJson);
         JsonNode records = root.path("records");
         if (!records.isArray()) {
-            batch.setBatchStatus("FAILED");
-            batch.setErrorLog("Missing 'records' array in data.gov.in response");
-            batch.setCompletedAt(OffsetDateTime.now());
-            return ingestionBatchRepository.save(batch);
+            return new int[]{0, 0};
         }
 
         int processed = 0;
@@ -145,23 +205,22 @@ public class LiveMarketIngestionService {
         for (JsonNode rec : records) {
             processed++;
             try {
-                String commodityName = rec.path("commodity").asText("").trim();
-                String marketName = rec.path("market").asText("").trim();
-                String district = rec.path("district").asText("").trim();
-                String state = rec.path("state").asText("Karnataka").trim();
-                String variety = rec.hasNonNull("variety") ? rec.path("variety").asText("").trim() : null;
-                if (variety != null && variety.isEmpty()) {
-                    variety = null;
-                }
-                String dateStr = rec.path("arrival_date").asText("").trim();
+                String commodityName = readText(rec, "commodity", "Commodity");
+                String marketName = readText(rec, "market", "Market");
+                String district = readText(rec, "district", "District");
+                String state = readText(rec, "state", "State");
+                if (state.isEmpty()) state = "Karnataka";
+                String variety = readText(rec, "variety", "Variety");
+                if (variety.isEmpty()) variety = null;
+                String dateStr = readText(rec, "arrival_date", "Arrival_Date");
 
-                double modalDouble = rec.path("modal_price").asDouble(0);
+                double modalDouble = readDouble(rec, "modal_price", "Modal_Price", 0);
                 if (commodityName.isEmpty() || marketName.isEmpty() || district.isEmpty()
                         || dateStr.isEmpty() || modalDouble <= 0) {
                     continue;
                 }
-                double minDouble = rec.path("min_price").asDouble(modalDouble);
-                double maxDouble = rec.path("max_price").asDouble(modalDouble);
+                double minDouble = readDouble(rec, "min_price", "Min_Price", modalDouble);
+                double maxDouble = readDouble(rec, "max_price", "Max_Price", modalDouble);
                 if (minDouble <= 0) minDouble = modalDouble;
                 if (maxDouble <= 0) maxDouble = modalDouble;
 
@@ -192,13 +251,19 @@ public class LiveMarketIngestionService {
                 log.debug("Skipped live record {}: {}", processed, ex.getMessage());
             }
         }
+        return new int[]{processed, accepted};
+    }
 
-        batch.setRecordsProcessed(processed);
-        batch.setRecordsAccepted(accepted);
-        batch.setRecordsRejected(processed - accepted);
-        batch.setBatchStatus("COMPLETED");
-        batch.setCompletedAt(OffsetDateTime.now());
-        return ingestionBatchRepository.save(batch);
+    private String readText(JsonNode rec, String lowerKey, String pascalKey) {
+        if (rec.hasNonNull(lowerKey)) return rec.path(lowerKey).asText("").trim();
+        if (rec.hasNonNull(pascalKey)) return rec.path(pascalKey).asText("").trim();
+        return "";
+    }
+
+    private double readDouble(JsonNode rec, String lowerKey, String pascalKey, double fallback) {
+        if (rec.hasNonNull(lowerKey)) return rec.path(lowerKey).asDouble(fallback);
+        if (rec.hasNonNull(pascalKey)) return rec.path(pascalKey).asDouble(fallback);
+        return fallback;
     }
 
     private LocalDate parseArrivalDate(String raw) {
