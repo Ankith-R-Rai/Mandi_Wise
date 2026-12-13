@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
-import { Menu, X, Sprout, Globe, LogIn, LogOut, User as UserIcon, LayoutDashboard } from 'lucide-react';
+import { Menu, X, Sprout, Globe, LogIn, LogOut, User as UserIcon, LayoutDashboard, Shield } from 'lucide-react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { Button } from '../ui/Button';
 import { cn } from '../../utils/cn';
@@ -122,7 +122,24 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenAuth }) => {
 
             {/* User Profile / Dashboard Pill or Sign In CTA */}
             {isAuthenticated && user ? (
-              <div className="flex items-center gap-1.5 bg-emerald-950/60 border border-emerald-400/35 rounded-full pl-2.5 pr-2 py-1 text-xs shadow-xs">
+              <div className="flex items-center gap-1.5">
+                {user.roles?.includes('ROLE_ADMIN') && (
+                  <button
+                    type="button"
+                    onClick={() => handleNavClick('/admin')}
+                    className={cn(
+                      'flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold border transition-colors cursor-pointer',
+                      location.pathname === '/admin'
+                        ? 'bg-emerald-600/80 text-white border-emerald-400'
+                        : 'bg-emerald-950/60 text-emerald-300 border-emerald-400/35 hover:text-white'
+                    )}
+                    title="Platform Admin Console"
+                  >
+                    <Shield className="w-3 h-3" />
+                    <span>Admin</span>
+                  </button>
+                )}
+                <div className="flex items-center gap-1.5 bg-emerald-950/60 border border-emerald-400/35 rounded-full pl-2.5 pr-2 py-1 text-xs shadow-xs">
                 <button
                   type="button"
                   onClick={() => handleNavClick('/dashboard')}
@@ -150,6 +167,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenAuth }) => {
                 >
                   <LogOut className="w-3 h-3" />
                 </button>
+              </div>
               </div>
             ) : (
               <Button
