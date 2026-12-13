@@ -19,6 +19,7 @@ import { Table, TableHeader, TableRow, TableHead, TableBody, TableCell } from '.
 import { marketService } from '../../services/marketService';
 import type { MarketPrice, Commodity, MarketSummary } from '../../types/market';
 import { cn } from '../../utils/cn';
+import { useLanguage } from '../../context/LanguageContext';
 
 interface MarketPriceExplorerProps {
   selectedMandiRecord?: { commodity: string; market: string } | null;
@@ -31,6 +32,7 @@ export const MarketPriceExplorer: React.FC<MarketPriceExplorerProps> = ({
   onClearSelectedMandi,
   className,
 }) => {
+  const { t } = useLanguage();
   const [prices, setPrices] = useState<MarketPrice[]>([]);
   const [commodities, setCommodities] = useState<Commodity[]>([]);
   const [districts, setDistricts] = useState<string[]>([]);
@@ -156,23 +158,23 @@ export const MarketPriceExplorer: React.FC<MarketPriceExplorerProps> = ({
             <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 shrink-0">
               <div className="bg-forest-lightSage/50 border border-forest-sage/40 rounded-xl px-4 py-2.5 text-left">
                 <span className="text-[11px] font-medium text-surface-muted uppercase tracking-wider block">
-                  APMC Markets
+                  {t('market.apmcMarkets')}
                 </span>
                 <span className="text-xl font-bold text-forest">
-                  {summary.totalMarkets} <span className="text-xs font-normal text-surface-muted">Active</span>
+                  {summary.totalMarkets} <span className="text-xs font-normal text-surface-muted">{t('market.active')}</span>
                 </span>
               </div>
               <div className="bg-forest-lightSage/50 border border-forest-sage/40 rounded-xl px-4 py-2.5 text-left">
                 <span className="text-[11px] font-medium text-surface-muted uppercase tracking-wider block">
-                  Commodities
+                  {t('market.commodities')}
                 </span>
                 <span className="text-xl font-bold text-forest">
-                  {summary.totalCommodities} <span className="text-xs font-normal text-surface-muted">Crops</span>
+                  {summary.totalCommodities} <span className="text-xs font-normal text-surface-muted">{t('market.crops')}</span>
                 </span>
               </div>
               <div className="bg-forest-lightSage/50 border border-forest-sage/40 rounded-xl px-4 py-2.5 text-left col-span-2 sm:col-span-1">
                 <span className="text-[11px] font-medium text-surface-muted uppercase tracking-wider block">
-                  Latest Feed
+                  {t('market.latestFeed')}
                 </span>
                 <span className="text-sm font-bold text-forest flex items-center gap-1 mt-1">
                   <Calendar className="w-3.5 h-3.5 text-forest" />

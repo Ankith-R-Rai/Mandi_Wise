@@ -14,6 +14,7 @@ import com.mandiwise.market.repository.IngestionBatchRepository;
 import com.mandiwise.market.repository.MarketPriceRepository;
 import com.mandiwise.market.repository.MarketRepository;
 import com.mandiwise.market.service.CanonicalDataSeeder;
+import com.mandiwise.market.service.LiveMarketIngestionService;
 import com.mandiwise.repository.UserRepository;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
@@ -36,6 +37,7 @@ public class AdminService {
     private final AuditLogRepository auditLogRepository;
     private final UserRepository userRepository;
     private final CanonicalDataSeeder canonicalDataSeeder;
+    private final LiveMarketIngestionService liveMarketIngestionService;
 
     public AdminService(
             IngestionBatchRepository batchRepository,
@@ -44,7 +46,8 @@ public class AdminService {
             MarketPriceRepository marketPriceRepository,
             AuditLogRepository auditLogRepository,
             UserRepository userRepository,
-            CanonicalDataSeeder canonicalDataSeeder) {
+            CanonicalDataSeeder canonicalDataSeeder,
+            LiveMarketIngestionService liveMarketIngestionService) {
         this.batchRepository = batchRepository;
         this.marketRepository = marketRepository;
         this.commodityRepository = commodityRepository;
@@ -52,6 +55,7 @@ public class AdminService {
         this.auditLogRepository = auditLogRepository;
         this.userRepository = userRepository;
         this.canonicalDataSeeder = canonicalDataSeeder;
+        this.liveMarketIngestionService = liveMarketIngestionService;
     }
 
     @Transactional(readOnly = true)
@@ -95,12 +99,16 @@ public class AdminService {
 
     @Transactional
     public int triggerCanonicalSync(String actorEmail) {
+        IngestionBatch liveBatch = liveMarketIngestionService.fetchAndIngestLiveKarnatakaPrices();
         IngestionBatch batch = canonicalDataSeeder.seedCanonicalDataBatch();
         canonicalDataSeeder.ensureMarketCoordinates();
-        int processed = batch != null ? batch.getRecordsProcessed() : 0;
+        int liveProcessed = liveBatch != null ? liveBatch.getRecordsProcessed() : 0;
+        int canonicalProcessed = batch != null ? batch.getRecordsProcessed() : 0;
+        int processed = liveProcessed + canonicalProcessed;
         recordAudit(actorEmail, "INGESTION_SYNC", "INGESTION_BATCH",
-                batch != null && batch.getId() != null ? batch.getId().toString() : "canonical",
-                "Executed manual canonical market data sync (" + processed + " records processed).");
+                liveBatch != null && liveBatch.getId() != null ? liveBatch.getId().toString()
+                        : (batch != null && batch.getId() != null ? batch.getId().toString() : "canonical"),
+                "Executed market data sync (live data.gov.in=" + liveProcessed + ", canonical=" + canonicalProcessed + ").");
         return processed;
     }
 

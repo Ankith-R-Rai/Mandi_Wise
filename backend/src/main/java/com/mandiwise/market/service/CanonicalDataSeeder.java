@@ -222,7 +222,7 @@ public class CanonicalDataSeeder {
         return null;
     }
 
-    private Commodity resolveCommodity(String name) {
+    public Commodity resolveCommodity(String name) {
         String normalized = name.toLowerCase().trim();
         return commodityRepository.findByNormalizedName(normalized)
                 .orElseGet(() -> {
@@ -238,7 +238,7 @@ public class CanonicalDataSeeder {
                 });
     }
 
-    private Market resolveMarket(String name, String district, String state) {
+    public Market resolveMarket(String name, String district, String state) {
         String normalized = name.toLowerCase().trim();
         Market market = marketRepository.findByNormalizedNameAndDistrictAndState(normalized, district, state)
                 .orElseGet(() -> {
@@ -261,7 +261,7 @@ public class CanonicalDataSeeder {
         return marketRepository.save(market);
     }
 
-    private DataSource resolveDataSource(String name, String type, String url) {
+    public DataSource resolveDataSource(String name, String type, String url) {
         return dataSourceRepository.findByName(name)
                 .orElseGet(() -> {
                     DataSource ds = new DataSource();

@@ -3,6 +3,7 @@ import { MapPin, User, Plus, Trash2, CheckCircle2, Loader2, Save } from 'lucide-
 import type { Farm, FarmerProfile } from '../../types/auth';
 import { farmerService } from '../../services/farmerService';
 import { schemesInsightsService } from '../../services/schemesInsightsService';
+import { useLanguage } from '../../context/LanguageContext';
 
 interface ProfileFarmManagerProps {
   profile: FarmerProfile;
@@ -51,6 +52,7 @@ export const ProfileFarmManager: React.FC<ProfileFarmManagerProps> = ({
   totalLandAreaAcres,
   onUpdated,
 }) => {
+  const { setLang } = useLanguage();
   const [districts, setDistricts] = useState<string[]>(DEFAULT_DISTRICTS);
 
   // Profile form state
@@ -109,6 +111,7 @@ export const ProfileFarmManager: React.FC<ProfileFarmManagerProps> = ({
         village: village.trim() || undefined,
         preferredLanguage: preferredLanguage.toUpperCase(),
       });
+      setLang(preferredLanguage.toUpperCase() === 'KN' ? 'KN' : 'EN');
       await onUpdated();
       setProfileSuccess('Profile saved and dashboard synced.');
     } catch (err: any) {

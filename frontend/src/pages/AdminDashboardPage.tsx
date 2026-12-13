@@ -13,6 +13,7 @@ import {
 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
+import { useLanguage } from '../context/LanguageContext';
 import { adminService } from '../services/adminService';
 import type { AdminCommodity, AdminMarket, AdminOverview } from '../types/admin';
 import { Tabs, TabItem } from '../components/ui/Tabs';
@@ -22,6 +23,7 @@ import { Skeleton } from '../components/ui/Skeleton';
 
 export const AdminDashboardPage: React.FC = () => {
   const { user, isAuthenticated } = useAuth();
+  const { t } = useLanguage();
   const navigate = useNavigate();
   const isAdmin = Boolean(isAuthenticated && user?.roles?.includes('ROLE_ADMIN'));
 
@@ -195,10 +197,10 @@ export const AdminDashboardPage: React.FC = () => {
           <div>
             <span className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-forest bg-forest-lightSage px-3 py-1 rounded-full border border-forest-sage">
               <Shield className="w-3.5 h-3.5" />
-              Platform Administration
+              {t('admin.badge')}
             </span>
             <h1 className="text-2xl sm:text-3xl font-extrabold text-surface-darkCharcoal mt-2">
-              Ingestion, Markets &amp; Data Governance
+              {t('admin.title')}
             </h1>
             <p className="text-xs text-surface-muted mt-1">
               Signed in as <strong>{user?.email}</strong> — monitor real AGMARKNET batch runs, freshness, and catalog visibility.
@@ -212,7 +214,7 @@ export const AdminDashboardPage: React.FC = () => {
             className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-forest hover:bg-forest-deep text-white text-xs font-bold shadow-xs disabled:opacity-60 cursor-pointer"
           >
             {syncing ? <Loader2 className="w-4 h-4 animate-spin" /> : <RefreshCw className="w-4 h-4" />}
-            <span>{syncing ? 'Syncing Canonical Data...' : 'Run Canonical Data Sync'}</span>
+            <span>{syncing ? t('admin.syncingBtn') : t('admin.syncBtn')}</span>
           </button>
         </div>
 

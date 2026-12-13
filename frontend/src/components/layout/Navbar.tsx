@@ -5,6 +5,7 @@ import { useNavigate, useLocation } from 'react-router-dom';
 import { Button } from '../ui/Button';
 import { cn } from '../../utils/cn';
 import { useAuth } from '../../context/AuthContext';
+import { useLanguage } from '../../context/LanguageContext';
 import { AuthModal } from '../auth/AuthModal';
 
 export interface NavbarProps {
@@ -13,13 +14,13 @@ export interface NavbarProps {
 
 export const Navbar: React.FC<NavbarProps> = ({ onOpenAuth }) => {
   const { user, isAuthenticated, logout } = useAuth();
+  const { lang: currentLang, toggleLang, t } = useLanguage();
   const navigate = useNavigate();
   const location = useLocation();
 
   const [authModalOpen, setAuthModalOpen] = useState(false);
   const [authModalMode, setAuthModalMode] = useState<'login' | 'register'>('login');
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const [currentLang, setCurrentLang] = useState<'EN' | 'KN'>('EN');
   const [hoveredNav, setHoveredNav] = useState<string | null>(null);
 
   const handleOpenAuth = (mode: 'login' | 'register' = 'login') => {
@@ -32,12 +33,12 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenAuth }) => {
   };
 
   const navLinks = [
-    { label: 'Recommendations', path: '/recommendations' },
-    { label: 'En-Route Buyers', path: '/buyers' },
-    { label: 'AgriVision Quality', path: '/quality-assessment' },
-    { label: 'Market Prices', path: '/market-prices' },
-    { label: 'Price Trends', path: '/price-trends' },
-    { label: 'Schemes & Insights', path: '/schemes-insights' },
+    { label: t('nav.recommendations'), path: '/recommendations' },
+    { label: t('nav.buyers'), path: '/buyers' },
+    { label: t('nav.quality'), path: '/quality-assessment' },
+    { label: t('nav.marketPrices'), path: '/market-prices' },
+    { label: t('nav.priceTrends'), path: '/price-trends' },
+    { label: t('nav.schemesInsights'), path: '/schemes-insights' },
   ];
 
   const handleNavClick = (path: string) => {
@@ -112,12 +113,12 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenAuth }) => {
           <div className="hidden md:flex items-center gap-2.5">
             {/* Language Switcher Pill */}
             <button
-              onClick={() => setCurrentLang(currentLang === 'EN' ? 'KN' : 'EN')}
+              onClick={toggleLang}
               className="flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-full border border-white/20 bg-white/10 text-white/90 hover:bg-white/20 hover:text-white transition-all duration-200 shadow-xs cursor-pointer"
-              title="Toggle Language"
+              title="Toggle Language (English / ಕನ್ನಡ)"
             >
               <Globe className="w-3.5 h-3.5 opacity-80" />
-              <span>{currentLang === 'EN' ? 'KN' : 'EN'}</span>
+              <span>{currentLang === 'EN' ? 'ಕನ್ನಡ' : 'EN'}</span>
             </button>
 
             {/* User Profile / Dashboard Pill or Sign In CTA */}
@@ -136,7 +137,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenAuth }) => {
                     title="Platform Admin Console"
                   >
                     <Shield className="w-3 h-3" />
-                    <span>Admin</span>
+                    <span>{t('nav.admin')}</span>
                   </button>
                 )}
                 <div className="flex items-center gap-1.5 bg-emerald-950/60 border border-emerald-400/35 rounded-full pl-2.5 pr-2 py-1 text-xs shadow-xs">
@@ -177,7 +178,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenAuth }) => {
                 onClick={() => handleOpenAuth('login')}
               >
                 <LogIn className="w-3.5 h-3.5 mr-1" />
-                Sign In
+                {t('nav.signIn')}
               </Button>
             )}
           </div>
@@ -185,10 +186,10 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenAuth }) => {
           {/* Mobile Menu Button */}
           <div className="flex md:hidden items-center gap-2">
             <button
-              onClick={() => setCurrentLang(currentLang === 'EN' ? 'KN' : 'EN')}
+              onClick={toggleLang}
               className="text-xs font-semibold px-2 py-1 rounded-full border border-white/20 bg-white/10 text-white/90"
             >
-              {currentLang === 'EN' ? 'KN' : 'EN'}
+              {currentLang === 'EN' ? 'ಕನ್ನಡ' : 'EN'}
             </button>
 
             <button
@@ -239,7 +240,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenAuth }) => {
                         className="flex items-center gap-2 text-left hover:text-emerald-300 cursor-pointer"
                       >
                         <UserIcon className="w-4 h-4 text-emerald-400" />
-                        <span className="font-semibold">{user.fullName} (Dashboard)</span>
+                        <span className="font-semibold">{user.fullName} ({t('nav.dashboard')})</span>
                       </button>
                       <button
                         type="button"
@@ -247,7 +248,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenAuth }) => {
                         className="text-red-400 hover:text-red-300 font-semibold flex items-center gap-1 cursor-pointer"
                       >
                         <LogOut className="w-3.5 h-3.5" />
-                        <span>Sign Out</span>
+                        <span>{t('nav.signOut')}</span>
                       </button>
                     </div>
                     {user.roles?.includes('ROLE_ADMIN') && (
@@ -257,7 +258,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenAuth }) => {
                         className="w-full flex items-center justify-center gap-2 p-2.5 rounded-xl bg-amber-400/15 border border-amber-300/35 text-xs font-semibold text-amber-200 hover:bg-amber-400/25 cursor-pointer"
                       >
                         <Shield className="w-4 h-4 text-amber-300" />
-                        <span>Admin Console</span>
+                        <span>{t('nav.adminConsole')}</span>
                       </button>
                     )}
                   </div>
@@ -272,7 +273,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenAuth }) => {
                     }}
                   >
                     <LogIn className="w-3.5 h-3.5 mr-1" />
-                    Sign In to MandiWise
+                    {t('nav.signInFull')}
                   </Button>
                 )}
               </div>
