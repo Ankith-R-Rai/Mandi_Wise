@@ -124,9 +124,23 @@ export const DistrictPulsePanel: React.FC<DistrictPulsePanelProps> = ({ data }) 
                 <div className="flex items-center gap-2 min-w-0">
                   <CommodityIcon commodity={item.commodityName} size={18} />
                   <div className="min-w-0">
-                    <p className="text-xs font-extrabold text-surface-darkCharcoal truncate">{item.commodityName}</p>
+                    <div className="flex items-center gap-1.5">
+                      <p className="text-xs font-extrabold text-surface-darkCharcoal truncate">{item.commodityName}</p>
+                      <Badge
+                        variant={
+                          item.freshnessStatus === 'FRESH'
+                            ? 'fresh'
+                            : item.freshnessStatus === 'ACCEPTABLE'
+                            ? 'acceptable'
+                            : 'stale'
+                        }
+                        size="sm"
+                      >
+                        {item.freshnessStatus}
+                      </Badge>
+                    </div>
                     <p className="text-[10px] text-surface-muted truncate">
-                      {item.marketName} ({item.observationDate})
+                      {item.marketName}{!item.districtMatched ? ` (${item.district} fallback)` : ''} | {item.observationDate}
                     </p>
                   </div>
                 </div>

@@ -63,12 +63,13 @@ export const RecommendationStudio: React.FC = () => {
             'Bengaluru Urban';
           setDefaultOriginDistrict(resolvedDistrict);
 
-          // Initial baseline calculation with optional URL / farm context params
+          // Initial baseline calculation with optional URL / farm context params (skip polluting history log)
           const initialRes = await recommendationService.compareAndRecommend({
             commodityName: urlCommodity || 'Tomato',
             quantityKg: 1500,
             originDistrict: resolvedDistrict,
             grade: urlGrade,
+            skipHistoryLog: true,
           });
 
           setResponse(initialRes);

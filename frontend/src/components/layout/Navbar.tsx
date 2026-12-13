@@ -126,7 +126,12 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenAuth }) => {
                 <button
                   type="button"
                   onClick={() => handleNavClick('/dashboard')}
-                  className="flex items-center gap-1.5 text-white/95 hover:text-emerald-300 transition-colors cursor-pointer"
+                  className={cn(
+                    'flex items-center gap-1.5 transition-colors cursor-pointer',
+                    location.pathname === '/dashboard'
+                      ? 'text-emerald-300'
+                      : 'text-white/95 hover:text-emerald-300'
+                  )}
                   title="Open My Farmer Dashboard"
                 >
                   <div className="w-5 h-5 rounded-full bg-emerald-500/30 flex items-center justify-center text-emerald-300">

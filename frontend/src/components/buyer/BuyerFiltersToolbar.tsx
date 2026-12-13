@@ -61,6 +61,13 @@ export const BuyerFiltersToolbar: React.FC<BuyerFiltersToolbarProps> = ({
   onChangeQuantity,
   onResetFilters,
 }) => {
+  const originOptions = originDistrict && !districts.includes(originDistrict)
+    ? [originDistrict, ...districts]
+    : districts;
+  const destinationOptions = destinationDistrict && !districts.includes(destinationDistrict)
+    ? [destinationDistrict, ...districts]
+    : districts;
+
   return (
     <div className="bg-white border border-emerald-900/10 rounded-2xl p-5 shadow-sm space-y-4">
       {/* Row 1: Corridor Route Origin & Destination */}
@@ -77,7 +84,7 @@ export const BuyerFiltersToolbar: React.FC<BuyerFiltersToolbarProps> = ({
               onChange={(e) => onChangeOrigin(e.target.value)}
               className="w-full pl-9 pr-4 py-2.5 bg-[#F8FAF7] border border-emerald-900/10 rounded-xl text-sm font-semibold text-surface-darkCharcoal focus:ring-2 focus:ring-forest outline-none cursor-pointer"
             >
-              {districts.map((d) => (
+              {originOptions.map((d) => (
                 <option key={d} value={d}>
                   {d}
                 </option>
@@ -109,7 +116,7 @@ export const BuyerFiltersToolbar: React.FC<BuyerFiltersToolbarProps> = ({
               onChange={(e) => onChangeDestination(e.target.value)}
               className="w-full pl-9 pr-4 py-2.5 bg-[#F8FAF7] border border-emerald-900/10 rounded-xl text-sm font-semibold text-surface-darkCharcoal focus:ring-2 focus:ring-forest outline-none cursor-pointer"
             >
-              {districts.map((d) => (
+              {destinationOptions.map((d) => (
                 <option key={d} value={d}>
                   {d}
                 </option>

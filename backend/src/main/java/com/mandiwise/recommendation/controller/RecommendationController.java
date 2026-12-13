@@ -41,7 +41,9 @@ public class RecommendationController {
             @Valid @RequestBody RecommendationRequest request
     ) {
         RecommendationResponse response = recommendationService.compareAndRecommend(request);
-        activityLogService.recordRecommendationForCurrentUser(request, response);
+        if (!request.isSkipHistoryLog()) {
+            activityLogService.recordRecommendationForCurrentUser(request, response);
+        }
         return ResponseEntity.ok(response);
     }
 }

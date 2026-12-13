@@ -53,6 +53,7 @@ export const BuyerDiscoveryPage: React.FC = () => {
 
   const [routeResponse, setRouteResponse] = useState<RouteBuyerResponse | null>(null);
   const [loading, setLoading] = useState<boolean>(true);
+  const [contextReady, setContextReady] = useState<boolean>(hasExplicitOrigin || !isAuthenticated);
   const [auditBuyer, setAuditBuyer] = useState<Buyer | null>(null);
 
   // Fetch filter options once and prefill origin from saved farmer profile if omitted in URL
@@ -66,12 +67,16 @@ export const BuyerDiscoveryPage: React.FC = () => {
             setOriginDistrict(ctx.district);
           }
         })
-        .catch(() => {});
+        .catch(() => {})
+        .finally(() => setContextReady(true));
+    } else {
+      setContextReady(true);
     }
   }, [hasExplicitOrigin, isAuthenticated]);
 
-  // Fetch route buyers whenever route or core parameters change
+  // Fetch route buyers whenever route or core parameters change (after contextReady settles)
   useEffect(() => {
+    if (!contextReady) return;
     let isCancelled = false;
     setLoading(true);
 
@@ -98,7 +103,7 @@ export const BuyerDiscoveryPage: React.FC = () => {
     return () => {
       isCancelled = true;
     };
-  }, [originDistrict, destinationDistrict, selectedCommodity, quantityKg]);
+  }, [contextReady, originDistrict, destinationDistrict, selectedCommodity, quantityKg]);
 
   // Swap districts
   const handleSwapDistricts = () => {

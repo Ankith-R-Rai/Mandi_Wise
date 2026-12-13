@@ -124,11 +124,11 @@ public class SchemeService {
         }
 
         FarmerProfile profile = profileOpt.get();
-        List<Farm> farms = farmRepository.findByFarmerProfileId(profile.getId());
+        List<Farm> farms = farmRepository.findByFarmerProfileIdOrderByCreatedAtAsc(profile.getId());
 
         String district = profile.getDistrict();
         String taluk = profile.getTaluk();
-        BigDecimal acres = null;
+        BigDecimal totalAcres = BigDecimal.ZERO;
 
         if (!farms.isEmpty()) {
             Farm primary = farms.get(0);
@@ -138,11 +138,19 @@ public class SchemeService {
             if (isNonBlank(primary.getTaluk())) {
                 taluk = primary.getTaluk();
             }
-            acres = convertToAcres(primary.getLandArea(), primary.getLandAreaUnit());
+            for (Farm f : farms) {
+                BigDecimal converted = convertToAcres(f.getLandArea(), f.getLandAreaUnit());
+                if (converted != null) {
+                    totalAcres = totalAcres.add(converted);
+                }
+            }
         }
 
-        boolean hasData = isNonBlank(district) || acres != null;
-        return new FarmerContextSnapshotDto(hasData, district, taluk, acres, profile.getPreferredLanguage());
+        BigDecimal resolvedAcres = totalAcres.compareTo(BigDecimal.ZERO) > 0
+                ? totalAcres.setScale(2, RoundingMode.HALF_UP)
+                : null;
+        boolean hasData = isNonBlank(district) || resolvedAcres != null;
+        return new FarmerContextSnapshotDto(hasData, district, taluk, resolvedAcres, profile.getPreferredLanguage());
     }
 
     public SchemeFilterOptionsDto getFilterOptions() {

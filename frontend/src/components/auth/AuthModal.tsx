@@ -36,7 +36,7 @@ const KARNATAKA_DISTRICTS = [
   'Belagavi',
   'Dharwad',
   'Shivamogga',
-  'Davangere',
+  'Davanagere',
   'Ballari',
   'Kalaburagi',
   'Udupi',

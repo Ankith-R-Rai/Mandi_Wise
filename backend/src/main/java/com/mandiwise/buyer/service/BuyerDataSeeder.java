@@ -316,13 +316,13 @@ public class BuyerDataSeeder {
         buyersToSave.add(b22);
 
         // =========================================================================
-        // CORRIDOR 4: NH-44 (Chikkaballapur -> Devanahalli -> Bengaluru Urban)
+        // CORRIDOR 4: NH-44 (Chikkaballapura -> Devanahalli -> Bengaluru Urban)
         // =========================================================================
 
         Buyer b23 = new Buyer(
                 "Nandi Hills Agro Processing Consortium", "AGRO_PROCESSOR", "Dr. Prabhakar Rao",
-                "+91 94481 00219", "nandiagro@horticulture.org", "Sidlaghatta Road, Chikkaballapur",
-                "Chikkaballapur", "Karnataka", "NH-44", "NH-44 Chikkaballapur Bypass Exit",
+                "+91 94481 00219", "nandiagro@horticulture.org", "Sidlaghatta Road, Chikkaballapura",
+                "Chikkaballapura", "Karnataka", "NH-44", "NH-44 Chikkaballapura Bypass Exit",
                 new BigDecimal("13.4325"), new BigDecimal("77.7275"),
                 "VERIFIED", "High-tech dehydration and vacuum packing export unit"
         );

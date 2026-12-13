@@ -10,4 +10,5 @@ import java.util.UUID;
 @Repository
 public interface FarmRepository extends JpaRepository<Farm, UUID> {
     List<Farm> findByFarmerProfileId(UUID farmerProfileId);
+    List<Farm> findByFarmerProfileIdOrderByCreatedAtAsc(UUID farmerProfileId);
 }

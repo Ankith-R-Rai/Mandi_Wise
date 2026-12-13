@@ -159,4 +159,43 @@ class FarmerDashboardIntegrationTest {
                 .andExpect(jsonPath("$.data.eligibleSchemesCount").value(greaterThan(0)))
                 .andExpect(jsonPath("$.data.topNextCrop.recommendedNextCrop").isNotEmpty());
     }
+
+    @Test
+    @DisplayName("Farmer with >5 acres resolves MEDIUM_LARGE eligible schemes cleanly and syncs total acreage with /schemes/profile-context")
+    void testMediumLargeFarmerEligibleSchemesAndMultiFarmSync() throws Exception {
+        String token = registerUser("mediumlarge@kolar.org", "Suresh Patil", "Kolar");
+
+        FarmRequest f1 = new FarmRequest();
+        f1.setFarmName("North Acreage");
+        f1.setDistrict("Kolar");
+        f1.setLandArea(new BigDecimal("4.00"));
+        f1.setLandAreaUnit("ACRES");
+
+        FarmRequest f2 = new FarmRequest();
+        f2.setFarmName("East Acreage");
+        f2.setDistrict("Kolar");
+        f2.setLandArea(new BigDecimal("1.00"));
+        f2.setLandAreaUnit("HECTARES");
+
+        mockMvc.perform(post("/api/v1/farmers/farms")
+                        .header("Authorization", "Bearer " + token)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(f1)))
+                .andExpect(status().isCreated());
+        mockMvc.perform(post("/api/v1/farmers/farms")
+                        .header("Authorization", "Bearer " + token)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(f2)))
+                .andExpect(status().isCreated());
+
+        // Total = 4.00 + 2.471 = 6.47 acres => MEDIUM_LARGE => must match eligible schemes (> 0)
+        mockMvc.perform(get("/api/v1/dashboard").header("Authorization", "Bearer " + token))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.totalLandAreaAcres").value(6.47))
+                .andExpect(jsonPath("$.data.eligibleSchemesCount").value(greaterThan(0)));
+
+        mockMvc.perform(get("/api/v1/schemes/profile-context").header("Authorization", "Bearer " + token))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.landAreaAcres").value(6.47));
+    }
 }

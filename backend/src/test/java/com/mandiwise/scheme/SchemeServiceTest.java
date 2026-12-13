@@ -168,7 +168,7 @@ class SchemeServiceTest {
 
         when(userRepository.findByEmail("farmer@kolar.in")).thenReturn(Optional.of(user));
         when(farmerProfileRepository.findByUserId(user.getId())).thenReturn(Optional.of(profile));
-        when(farmRepository.findByFarmerProfileId(profile.getId())).thenReturn(List.of(hectareFarm));
+        when(farmRepository.findByFarmerProfileIdOrderByCreatedAtAsc(profile.getId())).thenReturn(List.of(hectareFarm));
 
         FarmerContextSnapshotDto snapshot = schemeService.getProfileContext("farmer@kolar.in");
         assertThat(snapshot.isHasFarmProfile()).isTrue();
@@ -178,7 +178,7 @@ class SchemeServiceTest {
         Farm guntaFarm = new Farm(profile, "Small Plot", "Mysuru");
         guntaFarm.setLandArea(new BigDecimal("80.00"));
         guntaFarm.setLandAreaUnit("GUNTAS");
-        when(farmRepository.findByFarmerProfileId(profile.getId())).thenReturn(List.of(guntaFarm));
+        when(farmRepository.findByFarmerProfileIdOrderByCreatedAtAsc(profile.getId())).thenReturn(List.of(guntaFarm));
 
         FarmerContextSnapshotDto guntaSnapshot = schemeService.getProfileContext("farmer@kolar.in");
         assertThat(guntaSnapshot.getLandAreaAcres()).isEqualByComparingTo(new BigDecimal("2.00"));

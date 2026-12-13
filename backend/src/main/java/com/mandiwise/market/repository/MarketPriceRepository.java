@@ -60,7 +60,7 @@ public interface MarketPriceRepository extends JpaRepository<MarketPrice, UUID>,
             @Param("startDate") LocalDate startDate,
             @Param("endDate") LocalDate endDate
     );
-    @Query("SELECT mp FROM MarketPrice mp JOIN FETCH mp.commodity c JOIN FETCH mp.market m " +
+    @Query("SELECT mp FROM MarketPrice mp JOIN FETCH mp.commodity c JOIN FETCH mp.market m JOIN FETCH mp.dataSource ds " +
            "WHERE LOWER(c.name) = LOWER(:name) ORDER BY mp.observationDate DESC")
     List<MarketPrice> findLatestPricesByCommodityName(@Param("name") String name);
 }

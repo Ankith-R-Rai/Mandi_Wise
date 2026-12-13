@@ -106,7 +106,7 @@ public class FarmerProfileService {
         FarmerProfile profile = farmerProfileRepository.findByUserId(user.getId())
                 .orElseThrow(() -> new ResourceNotFoundException("Farmer profile not found for user: " + email));
 
-        return farmRepository.findByFarmerProfileId(profile.getId()).stream()
+        return farmRepository.findByFarmerProfileIdOrderByCreatedAtAsc(profile.getId()).stream()
                 .map(this::toFarmResponse)
                 .collect(Collectors.toList());
     }
@@ -144,7 +144,7 @@ public class FarmerProfileService {
         response.setVillage(profile.getVillage());
         response.setCreatedAt(profile.getCreatedAt());
 
-        List<Farm> farms = farmRepository.findByFarmerProfileId(profile.getId());
+        List<Farm> farms = farmRepository.findByFarmerProfileIdOrderByCreatedAtAsc(profile.getId());
         response.setFarms(farms.stream().map(this::toFarmResponse).collect(Collectors.toList()));
 
         return response;

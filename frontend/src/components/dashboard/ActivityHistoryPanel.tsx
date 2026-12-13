@@ -82,9 +82,15 @@ export const ActivityHistoryPanel: React.FC<ActivityHistoryPanelProps> = ({
         ) : (
           <div className="space-y-2.5">
             {recommendations.map((rec) => (
-              <div
+              <button
                 key={rec.id}
-                className="p-3.5 rounded-2xl bg-[#F8FAF7] border border-emerald-900/10 flex items-center justify-between gap-3"
+                type="button"
+                onClick={() =>
+                  navigate(
+                    `/recommendations?commodity=${encodeURIComponent(rec.commodityName)}&district=${encodeURIComponent(rec.originDistrict)}`
+                  )
+                }
+                className="w-full text-left p-3.5 rounded-2xl bg-[#F8FAF7] hover:bg-forest-lightSage/45 border border-emerald-900/10 flex items-center justify-between gap-3 transition-colors cursor-pointer"
               >
                 <div className="flex items-center gap-3 min-w-0">
                   <CommodityIcon commodity={rec.commodityName} size={22} />
@@ -103,7 +109,7 @@ export const ActivityHistoryPanel: React.FC<ActivityHistoryPanelProps> = ({
                     {new Date(rec.createdAt).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })}
                   </p>
                 </div>
-              </div>
+              </button>
             ))}
           </div>
         )}
@@ -158,7 +164,16 @@ export const ActivityHistoryPanel: React.FC<ActivityHistoryPanelProps> = ({
                 <div className="min-w-0 space-y-0.5">
                   <div className="flex items-center gap-2">
                     <p className="text-xs font-extrabold text-surface-darkCharcoal">{qa.vegetableType}</p>
-                    <Badge variant="fresh" size="sm">
+                    <Badge
+                      variant={
+                        qa.estimatedGrade.toUpperCase().includes('GRADE A')
+                          ? 'fresh'
+                          : qa.estimatedGrade.toUpperCase().includes('GRADE B')
+                          ? 'acceptable'
+                          : 'neutral'
+                      }
+                      size="sm"
+                    >
                       {qa.estimatedGrade}
                     </Badge>
                   </div>

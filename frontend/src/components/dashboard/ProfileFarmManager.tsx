@@ -12,7 +12,7 @@ interface ProfileFarmManagerProps {
 }
 
 const DEFAULT_DISTRICTS = [
-  'Bagalkote',
+  'Bagalkot',
   'Ballari',
   'Belagavi',
   'Bengaluru Rural',
@@ -57,9 +57,12 @@ export const ProfileFarmManager: React.FC<ProfileFarmManagerProps> = ({
   const [district, setDistrict] = useState<string>(profile.district || '');
   const [taluk, setTaluk] = useState<string>(profile.taluk || '');
   const [village, setVillage] = useState<string>(profile.village || '');
-  const [preferredLanguage, setPreferredLanguage] = useState<string>(profile.preferredLanguage || 'en');
+  const [preferredLanguage, setPreferredLanguage] = useState<string>(
+    (profile.preferredLanguage || 'EN').toUpperCase()
+  );
   const [savingProfile, setSavingProfile] = useState<boolean>(false);
-  const [profileMessage, setProfileMessage] = useState<string | null>(null);
+  const [profileSuccess, setProfileSuccess] = useState<string | null>(null);
+  const [profileError, setProfileError] = useState<string | null>(null);
 
   // Add Farm form state
   const [showAddFarm, setShowAddFarm] = useState<boolean>(false);
@@ -70,13 +73,14 @@ export const ProfileFarmManager: React.FC<ProfileFarmManagerProps> = ({
   const [landAreaUnit, setLandAreaUnit] = useState<string>('ACRES');
   const [savingFarm, setSavingFarm] = useState<boolean>(false);
   const [deletingFarmId, setDeletingFarmId] = useState<string | null>(null);
+  const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
   const [farmError, setFarmError] = useState<string | null>(null);
 
   useEffect(() => {
     setDistrict(profile.district || '');
     setTaluk(profile.taluk || '');
     setVillage(profile.village || '');
-    setPreferredLanguage(profile.preferredLanguage || 'en');
+    setPreferredLanguage((profile.preferredLanguage || 'EN').toUpperCase());
     if (profile.district) {
       setFarmDistrict(profile.district);
     }
@@ -96,18 +100,19 @@ export const ProfileFarmManager: React.FC<ProfileFarmManagerProps> = ({
   const handleSaveProfile = async (e: React.FormEvent) => {
     e.preventDefault();
     setSavingProfile(true);
-    setProfileMessage(null);
+    setProfileSuccess(null);
+    setProfileError(null);
     try {
       await farmerService.updateProfile({
-        district: district || undefined,
+        district: district.trim(),
         taluk: taluk.trim() || undefined,
         village: village.trim() || undefined,
-        preferredLanguage,
+        preferredLanguage: preferredLanguage.toUpperCase(),
       });
       await onUpdated();
-      setProfileMessage('Profile saved and dashboard synced.');
+      setProfileSuccess('Profile saved and dashboard synced.');
     } catch (err: any) {
-      setProfileMessage(err.message || 'Unable to update profile.');
+      setProfileError(err.message || 'Unable to update profile.');
     } finally {
       setSavingProfile(false);
     }
@@ -220,16 +225,22 @@ export const ProfileFarmManager: React.FC<ProfileFarmManagerProps> = ({
               onChange={(e) => setPreferredLanguage(e.target.value)}
               className="w-full px-3 py-2 bg-[#F8FAF7] border border-emerald-900/10 rounded-xl font-semibold text-surface-darkCharcoal outline-none focus:ring-2 focus:ring-forest cursor-pointer"
             >
-              <option value="en">English (EN)</option>
-              <option value="kn">Kannada (KN)</option>
+              <option value="EN">English (EN)</option>
+              <option value="KN">Kannada (KN)</option>
             </select>
           </div>
         </div>
 
-        {profileMessage && (
+        {profileSuccess && (
           <div className="flex items-center gap-1.5 text-xs font-semibold text-forest bg-forest-lightSage px-3 py-2 rounded-xl border border-forest-sage">
             <CheckCircle2 className="w-4 h-4 shrink-0" />
-            <span>{profileMessage}</span>
+            <span>{profileSuccess}</span>
+          </div>
+        )}
+
+        {profileError && (
+          <div className="text-xs font-semibold text-red-800 bg-red-50 px-3 py-2 rounded-xl border border-red-200">
+            {profileError}
           </div>
         )}
 
@@ -316,8 +327,8 @@ export const ProfileFarmManager: React.FC<ProfileFarmManagerProps> = ({
                   <label className="block font-bold text-surface-darkCharcoal mb-1">Land Area</label>
                   <input
                     type="number"
-                    min="0.1"
-                    step="0.1"
+                    min="0.01"
+                    step="0.01"
                     value={landArea}
                     onChange={(e) => setLandArea(e.target.value)}
                     className="w-full px-3 py-2 bg-white border border-emerald-900/10 rounded-xl font-semibold text-surface-darkCharcoal"
@@ -373,20 +384,36 @@ export const ProfileFarmManager: React.FC<ProfileFarmManagerProps> = ({
                     {farm.taluk ? `, ${farm.taluk}` : ''} | {farm.landArea} {farm.landAreaUnit || 'ACRES'}
                   </p>
                 </div>
-                <button
-                  type="button"
-                  disabled={deletingFarmId === farm.id}
-                  onClick={() => handleDeleteFarm(farm.id)}
-                  className="p-2 rounded-xl text-surface-muted hover:text-semantic-error hover:bg-red-50 transition-colors cursor-pointer"
-                  aria-label="Remove farm"
-                  title="Remove farm"
-                >
-                  {deletingFarmId === farm.id ? (
-                    <Loader2 className="w-4 h-4 animate-spin" />
-                  ) : (
+                {confirmDeleteId === farm.id ? (
+                  <div className="flex items-center gap-1.5 shrink-0">
+                    <button
+                      type="button"
+                      disabled={deletingFarmId === farm.id}
+                      onClick={() => handleDeleteFarm(farm.id)}
+                      className="px-2.5 py-1 rounded-lg bg-semantic-error text-white text-[11px] font-bold hover:opacity-90 cursor-pointer"
+                    >
+                      {deletingFarmId === farm.id ? 'Removing...' : 'Confirm'}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setConfirmDeleteId(null)}
+                      className="px-2 py-1 rounded-lg bg-white border border-emerald-900/15 text-[11px] font-semibold text-surface-charcoal cursor-pointer"
+                    >
+                      Cancel
+                    </button>
+                  </div>
+                ) : (
+                  <button
+                    type="button"
+                    disabled={deletingFarmId === farm.id}
+                    onClick={() => setConfirmDeleteId(farm.id)}
+                    className="p-2 rounded-xl text-surface-muted hover:text-semantic-error hover:bg-red-50 transition-colors cursor-pointer"
+                    aria-label="Remove farm"
+                    title="Remove farm"
+                  >
                     <Trash2 className="w-4 h-4" />
-                  )}
-                </button>
+                  </button>
+                )}
               </div>
             ))}
           </div>

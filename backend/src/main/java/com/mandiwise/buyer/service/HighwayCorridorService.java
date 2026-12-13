@@ -7,6 +7,12 @@ import java.util.*;
 @Service
 public class HighwayCorridorService {
 
+    private String normalizeDistrictKey(String district) {
+        String lower = district.trim().toLowerCase();
+        if ("chikkaballapur".equals(lower)) return "chikkaballapura";
+        return lower;
+    }
+
     public static class CorridorRoute {
         private final String corridorName;
         private final List<String> fullPath;
@@ -46,7 +52,7 @@ public class HighwayCorridorService {
                 "mysuru", "mandya", "ramanagara", "bengaluru urban"
         ));
         CORRIDORS.put("NH-44", List.of(
-                "chikkaballapur", "bengaluru rural", "bengaluru urban"
+                "chikkaballapura", "bengaluru rural", "bengaluru urban"
         ));
         CORRIDORS.put("NH-50", List.of(
                 "kalaburagi", "yadgir", "raichur", "ballari", "chitradurga"
@@ -70,8 +76,8 @@ public class HighwayCorridorService {
         DISTRICT_PAIR_DISTANCES.put("mandya:ramanagara", 50.0);
         DISTRICT_PAIR_DISTANCES.put("ramanagara:bengaluru urban", 48.0);
 
-        DISTRICT_PAIR_DISTANCES.put("chikkaballapur:bengaluru urban", 60.0);
-        DISTRICT_PAIR_DISTANCES.put("chikkaballapur:bengaluru rural", 30.0);
+        DISTRICT_PAIR_DISTANCES.put("chikkaballapura:bengaluru urban", 60.0);
+        DISTRICT_PAIR_DISTANCES.put("chikkaballapura:bengaluru rural", 30.0);
 
         DISTRICT_PAIR_DISTANCES.put("kalaburagi:ballari", 280.0);
         DISTRICT_PAIR_DISTANCES.put("ballari:bengaluru urban", 310.0);
@@ -85,8 +91,8 @@ public class HighwayCorridorService {
             return new CorridorRoute("Inter-District Highway Route", List.of(), 50.0);
         }
 
-        String orig = origin.trim().toLowerCase();
-        String dest = destination.trim().toLowerCase();
+        String orig = normalizeDistrictKey(origin);
+        String dest = normalizeDistrictKey(destination);
 
         if (orig.equals(dest)) {
             return new CorridorRoute("Intra-District Local Highway", List.of(orig), 25.0);

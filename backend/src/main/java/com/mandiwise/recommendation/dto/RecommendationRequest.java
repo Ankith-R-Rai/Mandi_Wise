@@ -27,6 +27,8 @@ public class RecommendationRequest {
 
     private String grade;
 
+    private boolean skipHistoryLog = false;
+
     public RecommendationRequest() {}
 
     public RecommendationRequest(String commodityName, BigDecimal quantityKg, String originDistrict) {
@@ -89,5 +91,13 @@ public class RecommendationRequest {
 
     public void setGrade(String grade) {
         this.grade = grade;
+    }
+
+    public boolean isSkipHistoryLog() {
+        return skipHistoryLog;
+    }
+
+    public void setSkipHistoryLog(boolean skipHistoryLog) {
+        this.skipHistoryLog = skipHistoryLog;
     }
 }

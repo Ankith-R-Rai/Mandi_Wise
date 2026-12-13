@@ -94,7 +94,9 @@ public class FarmerDashboardService {
         List<DistrictPriceHighlightDto> marketHighlights = buildMarketHighlights(activeDistrict);
 
         BigDecimal ctxAcres = totalAcres.compareTo(BigDecimal.ZERO) > 0 ? totalAcres : null;
-        String farmerCategory = (ctxAcres != null && ctxAcres.doubleValue() <= 5.0) ? "SMALL_MARGINAL" : null;
+        String farmerCategory = ctxAcres != null
+                ? (ctxAcres.doubleValue() <= 5.0 ? "SMALL_MARGINAL" : "MEDIUM_LARGE")
+                : null;
         SchemeContextParams schemeCtx = new SchemeContextParams(activeDistrict, ctxAcres, farmerCategory, null, null, null);
         List<SchemeDto> allSchemes = schemeService.getSchemes(null, null, null, null, true, false, schemeCtx);
         int eligibleCount = (int) allSchemes.stream()
@@ -123,7 +125,7 @@ public class FarmerDashboardService {
     }
 
     private List<DistrictPriceHighlightDto> buildMarketHighlights(String activeDistrict) {
-        List<Commodity> commodities = commodityRepository.findAll();
+        List<Commodity> commodities = commodityRepository.findByIsActiveTrueOrderByNameAsc();
         List<DistrictPriceHighlightDto> highlights = new ArrayList<>();
 
         for (Commodity commodity : commodities) {

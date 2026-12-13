@@ -27,6 +27,7 @@ export const FarmerDashboardPage: React.FC = () => {
 
   const [data, setData] = useState<FarmerDashboardData | null>(null);
   const [loading, setLoading] = useState<boolean>(true);
+  const [refreshing, setRefreshing] = useState<boolean>(false);
   const [error, setError] = useState<string | null>(null);
 
   const loadDashboard = useCallback(async () => {
@@ -34,7 +35,11 @@ export const FarmerDashboardPage: React.FC = () => {
       setLoading(false);
       return;
     }
-    setLoading(true);
+    if (data === null) {
+      setLoading(true);
+    } else {
+      setRefreshing(true);
+    }
     setError(null);
     try {
       const res = await dashboardService.getDashboard();
@@ -43,13 +48,15 @@ export const FarmerDashboardPage: React.FC = () => {
       setError(err.message || 'Unable to load your farmer dashboard.');
     } finally {
       setLoading(false);
+      setRefreshing(false);
     }
-  }, [isAuthenticated]);
+  }, [isAuthenticated, data]);
 
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: 'instant' });
     loadDashboard();
-  }, [loadDashboard]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isAuthenticated]);
 
   if (!isAuthenticated) {
     return (
@@ -108,10 +115,11 @@ export const FarmerDashboardPage: React.FC = () => {
             <button
               type="button"
               onClick={loadDashboard}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#F8FAF7] border border-emerald-900/10 text-xs font-bold text-surface-darkCharcoal hover:border-forest/40 cursor-pointer"
+              disabled={refreshing}
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#F8FAF7] border border-emerald-900/10 text-xs font-bold text-surface-darkCharcoal hover:border-forest/40 disabled:opacity-60 cursor-pointer"
             >
-              <RefreshCw className="w-3.5 h-3.5 text-forest" />
-              <span>Refresh</span>
+              <RefreshCw className={`w-3.5 h-3.5 text-forest ${refreshing ? 'animate-spin' : ''}`} />
+              <span>{refreshing ? 'Refreshing...' : 'Refresh'}</span>
             </button>
           </div>
 
