@@ -15,6 +15,7 @@ import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import java.util.UUID;
 
 @RestController
 @RequestMapping("/api/v1/farmers")
@@ -53,5 +54,13 @@ public class FarmerProfileController {
     public ResponseEntity<ApiResponse<List<FarmResponse>>> getFarms(@AuthenticationPrincipal UserDetails userDetails) {
         List<FarmResponse> response = farmerProfileService.getFarms(userDetails.getUsername());
         return ResponseEntity.ok(ApiResponse.success(response));
+    }
+
+    @DeleteMapping("/farms/{farmId}")
+    public ResponseEntity<ApiResponse<Void>> deleteFarm(
+            @AuthenticationPrincipal UserDetails userDetails,
+            @PathVariable UUID farmId) {
+        farmerProfileService.deleteFarm(userDetails.getUsername(), farmId);
+        return ResponseEntity.ok(ApiResponse.success("Farm removed successfully", null));
     }
 }

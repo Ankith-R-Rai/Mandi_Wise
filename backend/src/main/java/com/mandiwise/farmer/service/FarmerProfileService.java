@@ -11,10 +11,12 @@ import com.mandiwise.farmer.dto.FarmerProfileResponse;
 import com.mandiwise.repository.FarmRepository;
 import com.mandiwise.repository.FarmerProfileRepository;
 import com.mandiwise.repository.UserRepository;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
+import java.util.UUID;
 import java.util.stream.Collectors;
 
 @Service
@@ -107,6 +109,21 @@ public class FarmerProfileService {
         return farmRepository.findByFarmerProfileId(profile.getId()).stream()
                 .map(this::toFarmResponse)
                 .collect(Collectors.toList());
+    }
+
+    @Transactional
+    public void deleteFarm(String email, UUID farmId) {
+        User user = getUserByEmail(email);
+        Farm farm = farmRepository.findById(farmId)
+                .orElseThrow(() -> new ResourceNotFoundException("Farm not found with id: " + farmId));
+
+        if (farm.getFarmerProfile() == null
+                || farm.getFarmerProfile().getUser() == null
+                || !farm.getFarmerProfile().getUser().getId().equals(user.getId())) {
+            throw new AccessDeniedException("You do not have permission to delete this farm");
+        }
+
+        farmRepository.delete(farm);
     }
 
     private User getUserByEmail(String email) {
