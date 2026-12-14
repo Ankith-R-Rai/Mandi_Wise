@@ -212,20 +212,101 @@ export const EN_TO_KN: Record<string, string> = {
   'Potato': 'ಆಲೂಗಡ್ಡೆ',
   'Capsicum': 'ದೊಡ್ಡ ಮೆಣಸಿನಕಾಯಿ',
   'Bunch Beans': 'ಬೀನ್ಸ್',
+  'Green Chilli': 'ಹಸಿ ಮೆಣಸಿನಕಾಯಿ',
+  'Brinjal': 'ಬದನೆಕಾಯಿ',
+  'Beetroot': 'ಬೀಟ್‌ರೂಟ್',
+  'Bottle gourd': 'ಸೋರೆಕಾಯಿ',
+  'Snakeguard': 'ಪಡವಲಕಾಯಿ',
+  'Cucumbar(Kheera)': 'ಸೌತೆಕಾಯಿ',
   'Ginger(Green)': 'ಹಸಿ ಶುಂಠಿ',
   'Ridgeguard(Tori)': 'ಹೀರೆಕಾಯಿ',
   'Chilly Capsicum': 'ಮೆಣಸಿನಕಾಯಿ ಕ್ಯಾಪ್ಸಿಕಂ',
+  'Bajra(Pearl Millet/Cumbu)': 'ಸಜ್ಜೆ',
+  'Red gram/Arhar/Tur(whole)': 'ತೊಗರಿ ಬೇಳೆ',
+  'Ox': 'ಎತ್ತು',
+  'Sheep': 'ಕುರಿ',
+  'Bull': 'ಗೂಳಿ',
   'Tomato (Hybrid & Local)': 'ಟೊಮೆಟೊ (ಹೈಬ್ರಿಡ್ ಮತ್ತು ಸ್ಥಳೀಯ)',
   'Onion (Red & Bellary)': 'ಈರುಳ್ಳಿ (ಕೆಂಪು ಮತ್ತು ಬಳ್ಳಾರಿ)',
   'Potato (Jyoti & Local)': 'ಆಲೂಗಡ್ಡೆ (ಜ್ಯೋತಿ ಮತ್ತು ಸ್ಥಳೀಯ)',
   'Kolar APMC (Tomato Capital)': 'ಕೋಲಾರ ಎಪಿಎಂಸಿ (ಟೊಮೆಟೊ ರಾಜಧಾನಿ)',
   'Bengaluru Yeshwanthpur APMC': 'ಬೆಂಗಳೂರು ಯಶವಂತಪುರ ಎಪಿಎಂಸಿ',
+  'Bengaluru (Yeshwanthpur) APMC': 'ಬೆಂಗಳೂರು (ಯಶವಂತಪುರ) ಎಪಿಎಂಸಿ',
   'Mysuru Bandipalya APMC': 'ಮೈಸೂರು ಬಂಡಿಪಾಳ್ಯ ಎಪಿಎಂಸಿ',
+  'Mysuru (Bandipalya) APMC': 'ಮೈಸೂರು (ಬಂಡಿಪಾಳ್ಯ) ಎಪಿಎಂಸಿ',
   'Hubli Amaragol APMC': 'ಹುಬ್ಬಳ್ಳಿ ಅಮರಗೋಳ ಎಪಿಎಂಸಿ',
+  'APMC Hubballi': 'ಎಪಿಎಂಸಿ ಹುಬ್ಬಳ್ಳಿ',
   'Belagavi Border APMC': 'ಬೆಳಗಾವಿ ಗಡಿ ಎಪಿಎಂಸಿ',
+  'Belgaum APMC': 'ಬೆಳಗಾವಿ ಎಪಿಎಂಸಿ',
   'Davanagere Central APMC': 'ದಾವಣಗೆರೆ ಕೇಂದ್ರ ಎಪಿಎಂಸಿ',
   'Hospet APMC': 'ಹೊಸಪೇಟೆ ಎಪಿಎಂಸಿ',
   'Ramanagara APMC': 'ರಾಮನಗರ ಎಪಿಎಂಸಿ',
+  'Chamarajanagar APMC': 'ಚಾಮರಾಜನಗರ ಎಪಿಎಂಸಿ',
+  'Gadag APMC': 'ಗದಗ ಎಪಿಎಂಸಿ',
+  'Ranebennur APMC': 'ರಾಣೇಬೆನ್ನೂರು ಎಪಿಎಂಸಿ',
+  'Kustagi APMC': 'ಕುಷ್ಟಗಿ ಎಪಿಎಂಸಿ',
+  'Ramdurga APMC': 'ರಾಮದುರ್ಗ ಎಪಿಎಂಸಿ',
+
+  // Karnataka Districts
+  'Bagalkot': 'ಬಾಗಲಕೋಟೆ',
+  'Ballari': 'ಬಳ್ಳಾರಿ',
+  'Belagavi': 'ಬೆಳಗಾವಿ',
+  'Bengaluru Rural': 'ಬೆಂಗಳೂರು ಗ್ರಾಮಾಂತರ',
+  'Bengaluru Urban': 'ಬೆಂಗಳೂರು ನಗರ',
+  'Bengaluru South': 'ಬೆಂಗಳೂರು ದಕ್ಷಿಣ',
+  'Bidar': 'ಬೀದರ್',
+  'Chamarajanagar': 'ಚಾಮರಾಜನಗರ',
+  'Chikkaballapura': 'ಚಿಕ್ಕಬಳ್ಳಾಪುರ',
+  'Chikkamagaluru': 'ಚಿಕ್ಕಮಗಳೂರು',
+  'Chitradurga': 'ಚಿತ್ರದುರ್ಗ',
+  'Dakshina Kannada': 'ದಕ್ಷಿಣ ಕನ್ನಡ',
+  'Davanagere': 'ದಾವಣಗೆರೆ',
+  'Dharwad': 'ಧಾರವಾಡ',
+  'Gadag': 'ಗದಗ',
+  'Hassan': 'ಹಾಸನ',
+  'Haveri': 'ಹಾವೇರಿ',
+  'Kalaburagi': 'ಕಲಬುರಗಿ',
+  'Kodagu': 'ಕೊಡಗು',
+  'Kolar': 'ಕೋಲಾರ',
+  'Koppal': 'ಕೊಪ್ಪಳ',
+  'Mandya': 'ಮಂಡ್ಯ',
+  'Mysuru': 'ಮೈಸೂರು',
+  'Raichur': 'ರಾಯಚೂರು',
+  'Ramanagara': 'ರಾಮನಗರ',
+  'Shivamogga': 'ಶಿವಮೊಗ್ಗ',
+  'Tumakuru': 'ತುಮಕೂರು',
+  'Udupi': 'ಉಡುಪಿ',
+  'Uttara Kannada': 'ಉತ್ತರ ಕನ್ನಡ',
+  'Vijayanagara': 'ವಿಜಯನಗರ',
+  'Vijayapura': 'ವಿಜಯಪುರ',
+  'Yadgir': 'ಯಾದಗಿರಿ',
+
+  // Recommendation Form, Vehicles, Grades & Result Cards
+  'Perishable Produce': 'ಬೇಗ ಹಾಳಾಗುವ ಬೆಳೆ',
+  'Storable Bulb': 'ಸಂಗ್ರಹಿಸಬಹುದಾದ ಗೆಡ್ಡೆ',
+  'Tuber Crop': 'ಗೆಡ್ಡೆ ಬೆಳೆ',
+  'Unspecified': 'ನಿರ್ದಿಷ್ಟಪಡಿಸಿಲ್ಲ',
+  'Standard Modal': 'ಸಾಮಾನ್ಯ ಮಾದರಿ ದರ',
+  'Grade A': 'ಗ್ರೇಡ್ A',
+  'Grade B': 'ಗ್ರೇಡ್ B',
+  'Grade C': 'ಗ್ರೇಡ್ C',
+  'Max Ceiling': 'ಗರಿಷ್ಠ ದರ',
+  'Modal Average': 'ಮಾದರಿ ಸರಾಸರಿ',
+  'Min Floor': 'ಕನಿಷ್ಠ ದರ',
+  'Benchmarks Modal Price': 'ಮಾದರಿ ಬೆಲೆ ಹೋಲಿಕೆ',
+  'Mini Commercial Vehicle (Up to 1.5 MT)': 'ಸಣ್ಣ ವಾಣಿಜ್ಯ ವಾಹನ (1.5 ಟನ್ ವರೆಗೆ)',
+  'Medium Commercial Vehicle (Up to 4.5 MT)': 'ಮಧ್ಯಮ ವಾಣಿಜ್ಯ ವಾಹನ (4.5 ಟನ್ ವರೆಗೆ)',
+  'Heavy Commercial Truck (Over 4.5 MT)': 'ಭಾರಿ ವಾಣಿಜ್ಯ ಟ್ರಕ್ (4.5 ಟನ್ ಮೇಲ್ಪಟ್ಟು)',
+  'Highway Distance': 'ಹೆದ್ದಾರಿ ದೂರ',
+  'Selling Expenses': 'ಮಾರಾಟ ವೆಚ್ಚಗಳು',
+  'Cess, labor & transit': 'ಶುಲ್ಕ, ಕೂಲಿ ಮತ್ತು ಸಾಗಣೆ',
+  '/ quintal': '/ ಕ್ವಿಂಟಾಲ್',
+  '/quintal': '/ಕ್ವಿಂಟಾಲ್',
+  'Highway Dhabas & Hubs': 'ಹೆದ್ದಾರಿ ಧಾಬಾಗಳು ಮತ್ತು ಕೇಂದ್ರಗಳು',
+  'Offload 100–300 kg lots': '100–300 kg ಪ್ರಮಾಣ ನೀಡಿ',
+  'Auto Corridor (from route)': 'ಸ್ವಯಂ ಕಾರಿಡಾರ್ (ಮಾರ್ಗದಿಂದ)',
+  '0 - 15 km hub zone': '0 - 15 ಕಿ.ಮೀ ಕೇಂದ್ರ ವಲಯ',
+  'e.g. Hoskote, Dhaba...': 'ಉದಾ. ಹೊಸಕೋಟೆ, ಧಾಬಾ...',
 
   // Landing, Hero & Platform Cards
   'Karnataka’s agricultural market decision-support platform. Helping farmers maximize true net earnings through price transparency and logistics intelligence.':
@@ -421,6 +502,13 @@ export function translateToKannada(raw: string): string | null {
   if (!normalized || normalized.length < 2) return null;
   if (/^[\d₹.,+\-%/:()|\s]+$/.test(normalized)) return null;
 
+  // Strip optional leading bullet so "• Official AGMARKNET Verified" still matches
+  const bulletMatch = normalized.match(/^([•|·]\s*)(.+)$/);
+  if (bulletMatch) {
+    const innerKn = translateToKannada(bulletMatch[2]);
+    return innerKn ? `${bulletMatch[1]}${innerKn}` : null;
+  }
+
   if (EN_TO_KN[normalized]) {
     return EN_TO_KN[normalized];
   }
@@ -433,12 +521,76 @@ export function translateToKannada(raw: string): string | null {
     }
   }
 
-  // Dynamic patterns (e.g. "12 km away", "₹2,200 / quintal", "Top Next Crop (after Tomato)")
+  // Dynamic patterns
   const kmMatch = normalized.match(/^([\d.,]+)\s*km\s+away$/i);
   if (kmMatch) return `${kmMatch[1]} ಕಿ.ಮೀ ದೂರದಲ್ಲಿ`;
 
   const qtlMatch = normalized.match(/^([₹\d,]+)\s*\/\s*quintal$/i);
   if (qtlMatch) return `${qtlMatch[1]} / ಕ್ವಿಂಟಾಲ್`;
+
+  const bestFitMatch = normalized.match(/^Best fit for\s+([\d.,]+)\s*kg$/i);
+  if (bestFitMatch) return `${bestFitMatch[1]} kg ಗೆ ಉತ್ತಮ ಆಯ್ಕೆ`;
+
+  const rateCapMatch = normalized.match(/^(₹[\d,]+)\/km\s*\(up to\s*([\d.,]+)\s*kg\)$/i);
+  if (rateCapMatch) return `${rateCapMatch[1]}/ಕಿ.ಮೀ (${rateCapMatch[2]} kg ವರೆಗೆ)`;
+
+  const perKgNetMatch = normalized.match(/^\((₹[\d.,]+)\/kg net\)$/i);
+  if (perKgNetMatch) return `(${perKgNetMatch[1]}/kg ನಿವ್ವಳ)`;
+
+  const perKmMatch = normalized.match(/^\((₹[\d.,]+)\/km\)$/i);
+  if (perKmMatch) return `(${perKmMatch[1]}/ಕಿ.ಮೀ)`;
+
+  const findBuyersMatch = normalized.match(/^Find Buyers On The Way\s*\((.+?)\s*→\s*(.+?)\)$/i);
+  if (findBuyersMatch) {
+    const fromKn = EN_TO_KN[findBuyersMatch[1].trim()] || findBuyersMatch[1].trim();
+    const toKn = EN_TO_KN[findBuyersMatch[2].trim()] || findBuyersMatch[2].trim();
+    return `ಮಾರ್ಗಮಧ್ಯೆ ಖರೀದಿದಾರರನ್ನು ಹುಡುಕಿ (${fromKn} → ${toKn})`;
+  }
+
+  const buyersListedMatch = normalized.match(/^(\d+)\s+Buyers Listed$/i);
+  if (buyersListedMatch) return `${buyersListedMatch[1]} ಖರೀದಿದಾರರು ಪಟ್ಟಿಯಲ್ಲಿದ್ದಾರೆ`;
+
+  const buyersCountMatch = normalized.match(/^(\d+)\s+Buyers?$/i);
+  if (buyersCountMatch) return `${buyersCountMatch[1]} ಖರೀದಿದಾರರು`;
+
+  const enRouteCountMatch = normalized.match(/^(\d+)\s+En-Route$/i);
+  if (enRouteCountMatch) return `${enRouteCountMatch[1]} ಮಾರ್ಗಮಧ್ಯೆ`;
+
+  const totalRouteMatch = normalized.match(/^([\d.,]+)\s*km total route$/i);
+  if (totalRouteMatch) return `ಒಟ್ಟು ಮಾರ್ಗ ${totalRouteMatch[1]} ಕಿ.ಮೀ`;
+
+  const viaMatch = normalized.match(/^Via:\s*(.+)$/i);
+  if (viaMatch) {
+    const viaKn = viaMatch[1].split(',').map((p) => EN_TO_KN[p.trim()] || p.trim()).join(', ');
+    return `ಮಾರ್ಗ: ${viaKn}`;
+  }
+
+  const corridorMatch = normalized.match(/^(NH-\d+)\s+TRANSIT CORRIDOR$/i);
+  if (corridorMatch) return `${corridorMatch[1]} ಸಾಗಣೆ ಕಾರಿಡಾರ್`;
+
+  const districtStateMatch = normalized.match(/^(.+?),\s*Karnataka$/i);
+  if (districtStateMatch) {
+    const distKn = EN_TO_KN[districtStateMatch[1].trim()] || districtStateMatch[1].trim();
+    return `${distKn}, ಕರ್ನಾಟಕ`;
+  }
+
+  const recSummaryMatch = normalized.match(
+    /^(.+?)\s+is both your closest mandi \(approx\.\s*([\d.,]+)\s*km\) and provides the optimal net take-home return of Rs\.\s*([\d.,]+)\s+for your\s+(.+?)\s+produce\.?$/i
+  );
+  if (recSummaryMatch) {
+    const mandiKn = EN_TO_KN[recSummaryMatch[1].trim()] || recSummaryMatch[1].trim();
+    const cropKn = EN_TO_KN[recSummaryMatch[4].trim()] || recSummaryMatch[4].trim();
+    return `${mandiKn} ನಿಮ್ಮ ಅತ್ಯಂತ ಹತ್ತಿರದ ಮಂಡಿಯಾಗಿದ್ದು (ಅಂದಾಜು ${recSummaryMatch[2]} ಕಿ.ಮೀ), ನಿಮ್ಮ ${cropKn} ಬೆಳೆಗೆ ರೂ. ${recSummaryMatch[3]} ಅತ್ಯುತ್ತಮ ನಿವ್ವಳ ಆದಾಯವನ್ನು ನೀಡುತ್ತದೆ.`;
+  }
+
+  const recSummaryAltMatch = normalized.match(
+    /^(.+?)\s+provides the optimal net take-home return of Rs\.\s*([\d.,]+)\s*\(approx\.\s*([\d.,]+)\s*km\)\s*for your\s+(.+?)\s+produce\.?$/i
+  );
+  if (recSummaryAltMatch) {
+    const mandiKn = EN_TO_KN[recSummaryAltMatch[1].trim()] || recSummaryAltMatch[1].trim();
+    const cropKn = EN_TO_KN[recSummaryAltMatch[4].trim()] || recSummaryAltMatch[4].trim();
+    return `${mandiKn} ನಿಮ್ಮ ${cropKn} ಬೆಳೆಗೆ (ಅಂದಾಜು ${recSummaryAltMatch[3]} ಕಿ.ಮೀ) ರೂ. ${recSummaryAltMatch[2]} ಅತ್ಯುತ್ತಮ ನಿವ್ವಳ ಆದಾಯವನ್ನು ನೀಡುತ್ತದೆ.`;
+  }
 
   const nextCropMatch = normalized.match(/^Top Next Crop\s*\(after\s+([^)]+)\)$/i);
   if (nextCropMatch) {
